@@ -419,6 +419,25 @@ def cmd_report(ident):
     return 0
 
 
+def cmd_metrics(ident):
+    """Показы и клики товара за последние 7 дней — проверка, что аналитика отдаёт данные."""
+    prod = find_product(ident)
+    if not prod:
+        raise OzonError("товар не найден")
+    m = CONFIG["metrics"]
+    today = now_msk().date()
+    data = analytics_by_day(prod["sku"], today - timedelta(days=7), today - timedelta(days=1),
+                            [m["impressions"], m["clicks"]])
+    print(f"{prod['name'][:60]} (SKU {prod['sku']})")
+    print("день        показы   клики   CTR")
+    for d in sorted(data):
+        imp, clk = data[d]
+        print(f"{d:%d.%m}   {imp:>9,.0f} {clk:>7,.0f}  {(clk / imp * 100 if imp else 0):5.2f}%".replace(",", " "))
+    if not data:
+        print("Ozon не вернул данных — проверьте подписку Premium")
+    return 0
+
+
 def cmd_restore(ident):
     p = get_p(ident)
     o = p.get("original")
@@ -435,9 +454,9 @@ def cmd_restore(ident):
 
 def main(argv):
     cmds = {"run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
-            "show": lambda a: cmd_show(a[0]), "report": lambda a: cmd_report(a[0]),
+            "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "report": lambda a: cmd_report(a[0]),
             "restore": lambda a: cmd_restore(a[0])}
-    if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore") and len(argv) < 2):
+    if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics") and len(argv) < 2):
         print(__doc__)
         return 2
     try:
