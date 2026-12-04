@@ -75,7 +75,7 @@ def call(path, body, retries=5):
         req = urllib.request.Request(API + path, data=data, method="POST", headers={
             "Client-Id": cid, "Api-Key": key, "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace")[:500]
