@@ -1,0 +1,12 @@
+{
+  "days_per_cover": 2,
+  "report_delay_days": 2,
+  "local_tz": "Asia/Novosibirsk",
+  "metrics": {
+    "impressions": "session_view_search",
+    "impressions_title": "Уникальные посетители с просмотром в поиске или каталоге",
+    "clicks": "session_view_pdp",
+    "clicks_title": "Уникальные посетители карточки товара"
+  },
+  "set_winner": true
+}
