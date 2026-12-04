@@ -48,6 +48,10 @@ class OzonError(Exception):
     pass
 
 
+class NotReady(Exception):
+    """Аналитика за последний день теста ещё не появилась — попробовать позже."""
+
+
 def now_msk():
     override = os.environ.get("BOT_NOW")  # для тестов: 2026-12-10 00:05
     if override:
@@ -233,6 +237,9 @@ def build_report(ident, p, partial=False):
         raise OzonError("ещё ни одна обложка не простояла полный день")
     last = min(pers[-1][3], today - timedelta(days=1))
     data = analytics_by_day(p["sku"], pers[0][2], last, keys)
+    waited = (today - pers[-1][3]).days
+    if not partial and not data.get(last, [0])[0] and waited < 5:
+        raise NotReady(f"в аналитике ещё нет данных за {last:%d.%m}")
     lines, rows = [], []
     for i, c, d1, d2 in pers:
         days = [d1 + timedelta(days=k) for k in range((min(d2, last) - d1).days + 1)]
@@ -361,6 +368,8 @@ def cmd_run(dry=False):
                     save_state(state)
                 else:
                     print(rep)
+        except NotReady as e:
+            print(f"{ident}: итог пока не считаю — {e}; проверю через час")
         except OzonError as e:
             errors += 1
             print(f"{ident}: ОШИБКА {e}")

@@ -1,6 +1,6 @@
 {
   "days_per_cover": 2,
-  "report_delay_days": 2,
+  "report_delay_days": 1,
   "local_tz": "Asia/Novosibirsk",
   "metrics": {
     "impressions": "session_view_search",
