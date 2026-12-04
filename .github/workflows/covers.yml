@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "covers-bot"
           git config user.email "covers-bot@users.noreply.github.com"
-          git add state.json log.csv schedule.csv backups reports 2>/dev/null || true
+          for f in state.json log.csv schedule.csv backups reports; do [ -e "$f" ] && git add "$f"; done
           if ! git diff --cached --quiet; then
             git commit -m "Обложки: журнал $(date -u +'%Y-%m-%d %H:%M') UTC"
             git pull --rebase
