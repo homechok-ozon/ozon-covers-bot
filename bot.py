@@ -266,6 +266,43 @@ def build_report(ident, p, partial=False):
     return "\n".join(lines) + "\n", (best[0] if has_data else None)
 
 
+def md_to_tg(md):
+    """Markdown-итог -> HTML для Telegram (таблица -> строки)."""
+    import html
+    import re
+    out = []
+    for line in md.splitlines():
+        if line.startswith("|---") or line.startswith("| Обложка"):
+            continue
+        m = re.match(r"\| \[(.+?)\]\(.*?\)(.*?) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|", line)
+        if m:
+            c, mark, per, imp, clk, ctr = m.groups()
+            out.append(f"{html.escape(c)}{mark} — CTR <b>{ctr}</b>, показы {imp}, клики {clk} ({per})")
+            continue
+        line = re.sub(r"^## (.*)", r"<b>\1</b>", html.escape(line))
+        line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", line)
+        out.append(line)
+    return "\n".join(out).strip()
+
+
+def notify_tg(text, photo_url=None):
+    token, chat = os.environ.get("TG_BOT_TOKEN"), os.environ.get("TG_CHAT_ID")
+    if not token or not chat:
+        return
+    for cid in [c for c in chat.replace(" ", "").split(",") if c]:
+        calls = [("sendMessage", {"chat_id": cid, "text": text[:4000], "parse_mode": "HTML"})]
+        if photo_url:
+            calls.append(("sendPhoto", {"chat_id": cid, "photo": photo_url, "caption": "🏆 Лучшая обложка"}))
+        for method, body in calls:
+            req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", method="POST",
+                                         data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"})
+            try:
+                urllib.request.urlopen(req, timeout=30).read()
+            except urllib.error.URLError as e:
+                print("Telegram:", e)
+
+
 def notify(title, body):
     """Итог — issue в репозитории: GitHub пришлёт его владельцу письмом."""
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
@@ -363,6 +400,8 @@ def cmd_run(dry=False):
                     REPORTS.mkdir(exist_ok=True)
                     (REPORTS / f"{ident}.md").write_text(rep, encoding="utf-8")
                     notify(f"Итог обложек: {p.get('name') or ident}", rep)
+                    notify_tg("✅ <b>Тест обложек завершён</b>\n\n" + md_to_tg(rep),
+                              cover_url(ident, winner) if winner else None)
                     p["reported"] = True
                     log(ident, "итог отправлен")
                     save_state(state)
