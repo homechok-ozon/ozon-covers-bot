@@ -299,6 +299,8 @@ def notify_tg(text, photo_url=None):
                                          headers={"Content-Type": "application/json"})
             try:
                 urllib.request.urlopen(req, timeout=30).read()
+            except urllib.error.HTTPError as e:
+                raise OzonError(f"Telegram {method}: HTTP {e.code} {e.read().decode(errors='replace')[:200]}")
             except urllib.error.URLError as e:
                 print("Telegram:", e)
 
@@ -500,8 +502,16 @@ def cmd_restore(ident):
     return 0
 
 
+def cmd_tgtest():
+    if not os.environ.get("TG_BOT_TOKEN") or not os.environ.get("TG_CHAT_ID"):
+        raise OzonError("в GitHub не заданы секреты TG_BOT_TOKEN и TG_CHAT_ID")
+    notify_tg("✅ Бот обложек подключён: итог теста придёт сюда.")
+    print("Тестовое сообщение отправлено в Telegram")
+    return 0
+
+
 def main(argv):
-    cmds = {"run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
+    cmds = {"tgtest": lambda a: cmd_tgtest(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
             "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "report": lambda a: cmd_report(a[0]),
             "restore": lambda a: cmd_restore(a[0])}
     if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics") and len(argv) < 2):
