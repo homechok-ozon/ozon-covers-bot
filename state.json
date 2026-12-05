@@ -60,5 +60,21 @@
     ],
     "start": "2026-12-06",
     "applied": null
+  },
+  "6212585713": {
+    "offer_id": "rolVS_brown_3",
+    "sku": 6212585713,
+    "product_id": 6823184696,
+    "name": "Накладки на ножки стула FIXBASE, войлочная лента, 1м*3см*4мм",
+    "covers": [
+      "01.png",
+      "02.png",
+      "03.png",
+      "04.png",
+      "05.png",
+      "06.png"
+    ],
+    "start": "2026-12-06",
+    "applied": null
   }
 }
