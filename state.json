@@ -31,5 +31,19 @@
       ],
       "color": null
     }
+  },
+  "6213456855": {
+    "offer_id": "sockVS_brown_16",
+    "sku": 6213456855,
+    "product_id": 6823547859,
+    "name": "STICKERMAN Носочки на ножки стула / мебели с силиконовыми вставками 16 штук",
+    "covers": [
+      "01.png",
+      "02.png",
+      "03.png",
+      "04.png"
+    ],
+    "start": "2026-12-06",
+    "applied": null
   }
 }
