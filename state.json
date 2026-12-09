@@ -44,7 +44,7 @@
       "04.png"
     ],
     "start": "2026-12-06",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-j/21725348095.jpg",
       "gallery": [
@@ -72,7 +72,7 @@
       "05.png"
     ],
     "start": "2026-12-06",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-g/21565614832.jpg",
       "gallery": [
@@ -100,7 +100,7 @@
       "06.png"
     ],
     "start": "2026-12-06",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-v/21815404663.jpg",
       "gallery": [
@@ -127,7 +127,7 @@
       "05.png"
     ],
     "start": "2026-12-06",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-3/21488309715.jpg",
       "gallery": [
@@ -155,6 +155,21 @@
       "07.png"
     ],
     "start": "2026-12-10",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir-20.ozone.ru/s3/multimedia-1-v/22162196335.jpg",
+      "gallery": [
+        "https://ir-20.ozone.ru/s3/multimedia-1-q/22019520806.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-u/22019518578.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-2/22019522438.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-2/22019519918.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-h/22019525657.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-4/22019523016.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-h/22019519861.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-q/22019520338.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-a/22019525686.jpg"
+      ],
+      "color": null
+    }
   }
 }
