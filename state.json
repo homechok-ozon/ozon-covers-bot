@@ -188,5 +188,22 @@
     ],
     "start": "2026-12-12",
     "applied": null
+  },
+  "4636974209": {
+    "offer_id": "Kece2_blue/white_pcs",
+    "sku": 4636974209,
+    "product_id": 4978309210,
+    "name": "антицеллюлитная варежка для пилинга 2 шт",
+    "covers": [
+      "01.png",
+      "02.png",
+      "03.png",
+      "04.png",
+      "05.png",
+      "06.png",
+      "07.png"
+    ],
+    "start": "2026-12-12",
+    "applied": null
   }
 }
