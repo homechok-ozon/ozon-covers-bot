@@ -57,7 +57,9 @@
         "https://ir-20.ozone.ru/s3/multimedia-1-e/21270337754.jpg"
       ],
       "color": "https://ir-20.ozone.ru/s3/multimedia-1-s/7192839592.jpg"
-    }
+    },
+    "finished": true,
+    "reported": true
   },
   "6215795137": {
     "offer_id": "setVS_beige_159",
@@ -72,7 +74,7 @@
       "05.png"
     ],
     "start": "2026-12-06",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-g/21565614832.jpg",
       "gallery": [
@@ -100,7 +102,7 @@
       "06.png"
     ],
     "start": "2026-12-06",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-v/21815404663.jpg",
       "gallery": [
@@ -127,7 +129,7 @@
       "05.png"
     ],
     "start": "2026-12-06",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-3/21488309715.jpg",
       "gallery": [
@@ -155,7 +157,7 @@
       "07.png"
     ],
     "start": "2026-12-10",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-v/22162196335.jpg",
       "gallery": [
@@ -187,7 +189,7 @@
       "07.png"
     ],
     "start": "2026-12-12",
-    "applied": 0,
+    "applied": 1,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-x/22286237649.jpg",
       "gallery": [
@@ -216,7 +218,7 @@
       "04.png"
     ],
     "start": "2026-12-12",
-    "applied": 0,
+    "applied": 1,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-j/21796558435.jpg",
       "gallery": [
