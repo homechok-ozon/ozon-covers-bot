@@ -190,7 +190,8 @@ function findKey(state, arg) {
   if (!state) return null;
   if (state[arg]) return arg;
   return Object.keys(state).find((k) =>
-    String(state[k].sku) === arg || String(state[k].offer_id) === arg) || null;
+    String(state[k].sku) === arg || String(state[k].offer_id) === arg ||
+    String(state[k].product_id) === arg) || null;
 }
 
 async function repoJson(env, path) {

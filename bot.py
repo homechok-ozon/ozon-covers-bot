@@ -109,6 +109,8 @@ def find_product(ident):
     found = pick(call("/v3/product/info/list", {"offer_id": [ident]}).get("items"))
     if not found and ident.isdigit():
         found = pick(call("/v3/product/info/list", {"sku": [int(ident)]}).get("items"))
+    if not found and ident.isdigit():
+        found = pick(call("/v3/product/info/list", {"product_id": [int(ident)]}).get("items"))
     return found
 
 
