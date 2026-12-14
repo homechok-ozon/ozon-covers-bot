@@ -490,6 +490,27 @@ def cmd_metrics(ident):
     return 0
 
 
+def cmd_search(text):
+    """Товары кабинета, в названии или артикуле которых есть text."""
+    ids, last = [], ""
+    while True:
+        r = call("/v3/product/list", {"filter": {"visibility": "ALL"}, "last_id": last, "limit": 1000}).get("result", {})
+        ids += [i["product_id"] for i in r.get("items", [])]
+        last = r.get("last_id")
+        if not last or not r.get("items"):
+            break
+    text = text.lower()
+    found = 0
+    for k in range(0, len(ids), 1000):
+        for i in call("/v3/product/info/list", {"product_id": ids[k:k + 1000]}).get("items", []):
+            if text in (i.get("name", "") + " " + str(i.get("offer_id"))).lower():
+                found += 1
+                sku = i.get("sku") or next((x.get("sku") for x in i.get("sources", []) if x.get("sku")), "")
+                print(f"SKU {sku} | ID {i['id']} | {i['offer_id']} | {i.get('name', '')[:80]}")
+    print(f"Всего товаров в кабинете: {len(ids)}, найдено: {found}")
+    return 0
+
+
 def cmd_restore(ident):
     p = get_p(ident)
     o = p.get("original")
@@ -514,9 +535,9 @@ def cmd_tgtest():
 
 def main(argv):
     cmds = {"tgtest": lambda a: cmd_tgtest(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
-            "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "report": lambda a: cmd_report(a[0]),
+            "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "search": lambda a: cmd_search(" ".join(a)), "report": lambda a: cmd_report(a[0]),
             "restore": lambda a: cmd_restore(a[0])}
-    if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics") and len(argv) < 2):
+    if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics", "search") and len(argv) < 2):
         print(__doc__)
         return 2
     try:
