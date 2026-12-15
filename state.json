@@ -86,7 +86,9 @@
         "https://ir-20.ozone.ru/s3/multimedia-1-e/21270337754.jpg"
       ],
       "color": null
-    }
+    },
+    "finished": true,
+    "reported": true
   },
   "6212585713": {
     "offer_id": "rolVS_brown_3",
@@ -102,7 +104,7 @@
       "06.png"
     ],
     "start": "2026-12-06",
-    "applied": 4,
+    "applied": 5,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-v/21815404663.jpg",
       "gallery": [
@@ -140,7 +142,9 @@
         "https://ir-20.ozone.ru/s3/multimedia-1-i/21333654414.jpg"
       ],
       "color": "https://ir-20.ozone.ru/s3/multimedia-1-u/13913589306.jpg"
-    }
+    },
+    "finished": true,
+    "reported": true
   },
   "4637078971": {
     "offer_id": "Kece2_blue/pink_pcs",
@@ -157,7 +161,7 @@
       "07.png"
     ],
     "start": "2026-12-12",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-x/22286237649.jpg",
       "gallery": [
@@ -186,7 +190,7 @@
       "04.png"
     ],
     "start": "2026-12-12",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-j/21796558435.jpg",
       "gallery": [
@@ -270,6 +274,21 @@
       "07.jpg"
     ],
     "start": "2026-12-16",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir.ozone.ru/s3/multimedia-1-v/22162196335.jpg",
+      "gallery": [
+        "https://ir.ozone.ru/s3/multimedia-1-q/22019520806.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-u/22019518578.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-2/22019522438.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-2/22019519918.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-h/22019525657.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-4/22019523016.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-h/22019519861.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-q/22019520338.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-a/22019525686.jpg"
+      ],
+      "color": null
+    }
   }
 }
