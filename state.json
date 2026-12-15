@@ -254,5 +254,22 @@
       ],
       "color": "https://ir.ozone.ru/s3/multimedia-1-q/7192843334.jpg"
     }
+  },
+  "4812562318": {
+    "offer_id": "kece2_black/white_pcs",
+    "sku": 4812562318,
+    "product_id": 5186515630,
+    "name": "Варежка кесе для пилинга тела, мочалка рукавица для глубокого очищения кожи, 2 шт.",
+    "covers": [
+      "01.jpg",
+      "02.jpg",
+      "03.jpg",
+      "04.jpg",
+      "05.jpg",
+      "06.jpg",
+      "07.jpg"
+    ],
+    "start": "2026-12-16",
+    "applied": null
   }
 }
