@@ -15,7 +15,7 @@
       "08.png"
     ],
     "start": "2026-12-05",
-    "applied": 5,
+    "applied": 6,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-y/22019518834.jpg",
       "gallery": [
@@ -217,7 +217,7 @@
       "04.png"
     ],
     "start": "2026-12-15",
-    "applied": 0,
+    "applied": 1,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-3/21725259915.jpg",
       "gallery": [
@@ -244,7 +244,7 @@
       "04.png"
     ],
     "start": "2026-12-15",
-    "applied": 0,
+    "applied": 1,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-b/21725309243.jpg",
       "gallery": [
@@ -304,7 +304,18 @@
       "05.png"
     ],
     "start": "2026-12-17",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir.ozone.ru/s3/multimedia-1-c/21488345832.jpg",
+      "gallery": [
+        "https://ir.ozone.ru/s3/multimedia-1-i/21333759282.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-y/21333755194.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-d/21488346049.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-d/21488345941.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-i/21333654414.jpg"
+      ],
+      "color": "https://ir.ozone.ru/s3/multimedia-1-6/21689207862.jpg"
+    }
   },
   "4637043222": {
     "offer_id": "Kece2_pink/white_pcs",
@@ -321,7 +332,22 @@
       "07.png"
     ],
     "start": "2026-12-17",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir.ozone.ru/s3/multimedia-1-m/22229411458.jpg",
+      "gallery": [
+        "https://ir.ozone.ru/s3/multimedia-1-8/22229408888.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-f/22229406411.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-j/22229410555.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-m/22229413690.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-r/22229413695.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-w/22229408084.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-f/22229408139.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-a/22229408710.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-d/22229414005.jpg"
+      ],
+      "color": null
+    }
   },
   "6212571595": {
     "offer_id": "rolVS_sandy_3",
@@ -337,7 +363,19 @@
       "06.png"
     ],
     "start": "2026-12-17",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir.ozone.ru/s3/multimedia-1-i/21679722558.jpg",
+      "gallery": [
+        "https://ir.ozone.ru/s3/multimedia-1-x/21270531561.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-y/21270531742.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-8/21270531392.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-8/21270531176.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-u/21270535482.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-e/21270337754.jpg"
+      ],
+      "color": "https://ir.ozone.ru/s3/multimedia-1-m/15380258170.jpg"
+    }
   },
   "6212167414": {
     "offer_id": "setVS_brown_125",
@@ -352,7 +390,19 @@
       "05.png"
     ],
     "start": "2026-12-17",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir.ozone.ru/s3/multimedia-1-m/21333834706.jpg",
+      "gallery": [
+        "https://ir.ozone.ru/s3/multimedia-1-u/21333842634.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-9/21333834117.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-q/21333840290.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-x/21333837957.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-i/21333654414.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-e/21270337754.jpg"
+      ],
+      "color": null
+    }
   },
   "6212603399": {
     "offer_id": "rolVS_black_3",
@@ -368,6 +418,18 @@
       "06.png"
     ],
     "start": "2026-12-17",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir.ozone.ru/s3/multimedia-1-t/21689789897.jpg",
+      "gallery": [
+        "https://ir.ozone.ru/s3/multimedia-1-m/21271131598.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-7/21271139323.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-6/21271138746.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-9/21271134177.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-o/21271138008.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-e/21270337754.jpg"
+      ],
+      "color": "https://ir.ozone.ru/s3/multimedia-1-q/15379927442.jpg"
+    }
   }
 }
