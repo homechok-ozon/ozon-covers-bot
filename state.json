@@ -222,7 +222,70 @@
       "color": "https://ir-20.ozone.ru/s3/multimedia-1-i/15380198370.jpg"
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 12.8414,
+        "imp": 23362.0,
+        "clk": 3000.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-06",
+          "to": "2026-12-07",
+          "imp": 3085.0,
+          "clk": 567.0,
+          "ctr": 18.3793
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-08",
+          "to": "2026-12-09",
+          "imp": 2290.0,
+          "clk": 238.0,
+          "ctr": 10.393
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-10",
+          "to": "2026-12-11",
+          "imp": 2623.0,
+          "clk": 182.0,
+          "ctr": 6.9386
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-12",
+          "to": "2026-12-13",
+          "imp": 2987.0,
+          "clk": 215.0,
+          "ctr": 7.1979
+        },
+        {
+          "cover": "05.png",
+          "from": "2026-12-14",
+          "to": "2026-12-15",
+          "imp": 3634.0,
+          "clk": 255.0,
+          "ctr": 7.0171
+        },
+        {
+          "cover": "06.png",
+          "from": "2026-12-16",
+          "to": "2026-12-17",
+          "imp": 4518.0,
+          "clk": 340.0,
+          "ctr": 7.5255
+        }
+      ],
+      "winner": "01.png",
+      "set_winner": true,
+      "reported_at": "2026-12-18"
+    }
   },
   "6213090008": {
     "offer_id": "setVS_beige_77",
@@ -322,7 +385,7 @@
       "07.png"
     ],
     "start": "2026-12-12",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-x/22286237649.jpg",
       "gallery": [
@@ -353,7 +416,7 @@
       "04.png"
     ],
     "start": "2026-12-12",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-j/21796558435.jpg",
       "gallery": [
@@ -443,7 +506,7 @@
       "07.jpg"
     ],
     "start": "2026-12-16",
-    "applied": 0,
+    "applied": 1,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-v/22162196335.jpg",
       "gallery": [
@@ -629,6 +692,18 @@
       "06.png"
     ],
     "start": "2026-12-18",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir.ozone.ru/s3/multimedia-1-s/22419917920.jpg",
+      "gallery": [
+        "https://ir.ozone.ru/s3/multimedia-1-f/22419921867.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-q/22419922058.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-j/22419918847.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-a/22419916354.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-o/22419918636.jpg",
+        "https://ir.ozone.ru/s3/multimedia-1-w/21416941184.jpg"
+      ],
+      "color": "https://ir.ozone.ru/s3/multimedia-1-z/8561758535.jpg"
+    }
   }
 }
