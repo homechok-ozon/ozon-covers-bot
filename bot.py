@@ -448,12 +448,12 @@ def cmd_run(dry=False):
 
     # 2. смены и итоги
     for ident, p in state.items():
-        if p.get("reported") or p.get("stopped"):
-            continue
         use_account(p.get("account", 1))
         if not p.get("account") or not p.get("store"):
             p["account"] = p.get("account", 1)
             p["store"] = store_name(p["account"])
+        if p.get("reported") or p.get("stopped"):
+            continue
         pers = periods(p)
         current = next((x for x in pers if x[2] <= today <= x[3]), None)
         try:
