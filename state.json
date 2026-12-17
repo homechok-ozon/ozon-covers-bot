@@ -61,7 +61,9 @@
       "color": "https://ir-20.ozone.ru/s3/multimedia-1-s/7192839592.jpg"
     },
     "finished": true,
-    "reported": true
+    "reported": true,
+    "account": 1,
+    "store": "ПроСто"
   },
   "6215795137": {
     "offer_id": "setVS_beige_159",
@@ -90,7 +92,9 @@
       "color": null
     },
     "finished": true,
-    "reported": true
+    "reported": true,
+    "account": 1,
+    "store": "ПроСто"
   },
   "6212585713": {
     "offer_id": "rolVS_brown_3",
@@ -148,7 +152,9 @@
       "color": "https://ir-20.ozone.ru/s3/multimedia-1-u/13913589306.jpg"
     },
     "finished": true,
-    "reported": true
+    "reported": true,
+    "account": 1,
+    "store": "ПроСто"
   },
   "4637078971": {
     "offer_id": "Kece2_blue/pink_pcs",
