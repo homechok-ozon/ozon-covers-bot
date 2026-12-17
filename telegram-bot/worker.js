@@ -3,6 +3,7 @@
 // В Telegram:
 //   /start или /list      — выбрать магазин и увидеть тесты по артикулам (кнопки)
 //   /sku <артикул или SKU> — состояние теста: текущая обложка, лучшая, CTR до теста, сколько осталось
+//   /archive [артикул]     — архив завершённых тестов: все обложки с CTR и фото лучшей
 //   можно просто прислать артикул сообщением
 //
 // Секреты Worker (Settings → Variables and Secrets):
@@ -31,6 +32,7 @@ export default {
         commands: [
           { command: "list", description: "Тесты по магазинам" },
           { command: "sku", description: "Тест товара: /sku артикул" },
+          { command: "archive", description: "Архив завершённых тестов" },
         ],
       });
       return text(r.ok ? "Готово: бот подключён к Telegram." : "Ошибка: " + JSON.stringify(r));
@@ -68,6 +70,9 @@ async function onMessage(env, chatId, msg) {
   const [cmd, ...rest] = msg.split(/\s+/);
   const arg = rest.join(" ").trim();
   if (/^\/(start|list|help)(@\w+)?$/i.test(cmd)) return chooseStore(env, chatId);
+  if (/^\/(archive|архив)(@\w+)?$/i.test(cmd)) {
+    return arg ? archiveByArg(env, chatId, arg) : chooseStore(env, chatId, "archive");
+  }
   if (/^\/sku(@\w+)?$/i.test(cmd)) {
     if (!arg) return send(env, chatId, "Напишите артикул: <code>/sku артикул</code>, или нажмите /list");
     return showByArg(env, chatId, arg);
@@ -78,6 +83,13 @@ async function onMessage(env, chatId, msg) {
 
 async function onButton(env, chatId, data) {
   if (data.startsWith("s:")) return listStore(env, chatId, Number(data.slice(2)));
+  if (data.startsWith("as:")) return listArchive(env, chatId, Number(data.slice(3)));
+  if (data.startsWith("a:")) {
+    const { state, config } = await load(env);
+    const key = data.slice(2);
+    if (!state[key]) return send(env, chatId, "Этого теста нет.");
+    return archiveItem(env, chatId, key, state[key], config);
+  }
   if (data.startsWith("p:")) {
     const { state, config } = await load(env);
     const key = data.slice(2);
@@ -86,14 +98,89 @@ async function onButton(env, chatId, data) {
   }
 }
 
-async function chooseStore(env, chatId) {
+async function chooseStore(env, chatId, mode = "list") {
   const { state } = await load(env);
-  const stores = storesOf(state);
-  if (!stores.length) return send(env, chatId, "Тестов пока нет.");
-  if (stores.length === 1) return listStore(env, chatId, stores[0].acc);
-  return send(env, chatId, "Выберите магазин:", {
-    inline_keyboard: stores.map((s) => [{ text: `🏪 ${s.name} (${s.count})`, callback_data: `s:${s.acc}` }]),
+  const arch = mode === "archive";
+  const pick = arch ? Object.fromEntries(Object.entries(state).filter(([, p]) => p.reported)) : state;
+  const stores = storesOf(pick);
+  if (!stores.length) return send(env, chatId, arch ? "В архиве пока пусто: ни один тест не завершён." : "Тестов пока нет.");
+  if (stores.length === 1) return arch ? listArchive(env, chatId, stores[0].acc) : listStore(env, chatId, stores[0].acc);
+  return send(env, chatId, arch ? "Архив — выберите магазин:" : "Выберите магазин:", {
+    inline_keyboard: stores.map((s) => [{ text: `🏪 ${s.name} (${s.count})`, callback_data: `${arch ? "as" : "s"}:${s.acc}` }]),
   });
+}
+
+// ---------------------------------------------------------------- архив
+
+async function listArchive(env, chatId, acc) {
+  const { state } = await load(env);
+  const keys = Object.keys(state).filter((k) => state[k].reported && (state[k].account || 1) === acc);
+  if (!keys.length) return send(env, chatId, "В архиве этого магазина пусто.");
+  const doneAt = (p) => p.result?.reported_at || "";
+  keys.sort((a, b) => doneAt(state[b]).localeCompare(doneAt(state[a])));
+  const lines = keys.map((k) => {
+    const p = state[k], r = p.result;
+    const w = r?.covers?.find((c) => c.cover === r.winner);
+    const best = w ? ` · 🏆 ${esc(w.cover)} ${pct(w.ctr)}` : "";
+    const date = r?.reported_at ? ` · ${dm(r.reported_at)}` : "";
+    return `<code>${esc(p.offer_id)}</code>${best}${date}`;
+  });
+  const buttons = [];
+  for (let i = 0; i < keys.length; i += 2) {
+    buttons.push(keys.slice(i, i + 2).map((k) => ({ text: short(state[k].offer_id, 30), callback_data: `a:${k}` })));
+  }
+  return send(env, chatId,
+    `🗂 <b>Архив · ${esc(state[keys[0]].store || "Кабинет " + acc)}</b> · тестов: ${keys.length}\n\n${lines.join("\n")}\n\n` +
+    "Нажмите на кнопку, чтобы открыть результаты, или отправьте <code>/archive артикул</code>.",
+    { inline_keyboard: buttons });
+}
+
+async function archiveByArg(env, chatId, arg) {
+  const { state, config } = await load(env);
+  const key = findKey(state, arg);
+  if (!key || !state[key].reported) {
+    return send(env, chatId, `В архиве нет <code>${esc(arg)}</code>. Список — /archive`);
+  }
+  return archiveItem(env, chatId, key, state[key], config);
+}
+
+async function archiveItem(env, chatId, key, p, config) {
+  let r = p.result;
+  if (!r) r = await computeResult(env, p, config);
+  const coverUrl = (c) => `https://raw.githubusercontent.com/${env.REPO}/main/covers/` +
+    `${encodeURIComponent(key)}/${encodeURIComponent(c)}`;
+  const base = r.baseline?.ctr ?? null;
+  const vs = (ctr) => base === null ? "" : ` (${delta(ctr - base)} к «до»)`;
+  const covers = [...r.covers].sort((a, b) => a.cover.localeCompare(b.cover));
+  const first = covers[0], last = covers[covers.length - 1];
+  const head = `🗂 ${esc(p.store || "Кабинет " + (p.account || 1))} · <code>${esc(p.offer_id)}</code>\n` +
+    `Тест ${dm(first.from)}–${dm(last.to)}, обложек: ${covers.length}, по ${config.days_per_cover} дн.`;
+  const baseLine = base === null ? "CTR до теста: нет данных"
+    : `📊 CTR до теста: <b>${pct(base)}</b> (показы ${num(r.baseline.imp)}, клики ${num(r.baseline.clk)})`;
+  const w = covers.find((c) => c.cover === r.winner) || covers.reduce((a, b) => (b.ctr > a.ctr ? b : a));
+  await photo(env, chatId, coverUrl(w.cover),
+    `${head}\n\n🏆 <b>Лучшая: ${esc(w.cover)}</b>\nCTR <b>${pct(w.ctr)}</b>${vs(w.ctr)}\n` +
+    `показы ${num(w.imp)}, клики ${num(w.clk)}, ${dm(w.from)}–${dm(w.to)}` +
+    (r.set_winner ? "\n✅ Поставлена на главное фото" : ""));
+  const rows = covers.map((c) =>
+    `${c.cover === w.cover ? "🏆" : "▫️"} <b>${esc(c.cover)}</b> — CTR ${pct(c.ctr)}${vs(c.ctr)}\n` +
+    `      показы ${num(c.imp)}, клики ${num(c.clk)}, ${dm(c.from)}–${dm(c.to)}`);
+  return send(env, chatId, `${baseLine}\n\n${rows.join("\n")}`);
+}
+
+async function computeResult(env, p, config) {
+  const per = periods(p, config);
+  const from = addDays(p.start, -BASELINE_DAYS), to = per[per.length - 1].d2;
+  const data = await analytics(env, p.account || 1, p.sku, from, to, [config.metrics.impressions, config.metrics.clicks]);
+  const sum = (a, b) => {
+    let imp = 0, clk = 0;
+    for (let d = a; d <= b; d = addDays(d, 1)) if (data[d]) { imp += data[d][0]; clk += data[d][1]; }
+    return { imp, clk, ctr: imp ? (clk / imp) * 100 : 0 };
+  };
+  const b = sum(from, addDays(p.start, -1));
+  const covers = per.map((x) => ({ cover: x.c, from: x.d1, to: x.d2, ...sum(x.d1, x.d2) }));
+  return { baseline: { ...b, ctr: b.imp ? b.ctr : null }, covers,
+    winner: covers.reduce((a, c) => (c.ctr > a.ctr ? c : a)).cover };
 }
 
 async function listStore(env, chatId, acc) {
@@ -146,7 +233,7 @@ async function status(env, chatId, key, p, config) {
   const coverUrl = (c) => `https://raw.githubusercontent.com/${env.REPO}/main/covers/` +
     `${encodeURIComponent(key)}/${encodeURIComponent(c)}`;
   const head = `🏪 ${esc(p.store || "Кабинет " + (p.account || 1))} · <code>${esc(p.offer_id)}</code>\n` +
-    `${n} обложек по ${config.days_per_cover} дн.`;
+    `обложек: ${n}, по ${config.days_per_cover} дн.`;
 
   if (p.stopped) return send(env, chatId, `${head}\n\nТест остановлен, исходные фото возвращены.`);
 
@@ -329,6 +416,9 @@ function addDays(iso, n) {
 function when(iso) {
   const s = new Date(Date.parse(iso + "T00:00:00+03:00") + LOCAL_OFFSET_H * 36e5).toISOString();
   return `${s.slice(8, 10)}.${s.slice(5, 7)} ${s.slice(11, 16)}`;
+}
+function dm(iso) {
+  return `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
 }
 function pct(x) {
   return x === null ? "—" : x.toFixed(2).replace(".", ",") + "%";

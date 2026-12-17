@@ -349,7 +349,15 @@ def build_report(ident, p, partial=False):
     has_data = any(r[3] for r in rows)
     if not has_data:
         lines.append("\n⚠️ Ozon вернул нулевые показы — проверьте роль «Аналитика» и подписку Premium.")
-    return "\n".join(lines) + "\n", (best[0] if has_data else None)
+    winner = best[0] if has_data else None
+    result = {
+        "baseline": {"ctr": round(b_ctr, 4) if b_ctr is not None else None, "imp": b_imp, "clk": b_clk,
+                     "days": base_days},
+        "covers": [{"cover": c, "from": d1.isoformat(), "to": d2.isoformat(), "imp": imp, "clk": clk,
+                    "ctr": round(ctr, 4)} for c, d1, d2, imp, clk, ctr in rows],
+        "winner": winner,
+    }
+    return "\n".join(lines) + "\n", winner, result
 
 
 def md_to_tg(md):
@@ -482,7 +490,7 @@ def cmd_run(dry=False):
 
             if today >= end + timedelta(days=1 + CONFIG.get("report_delay_days", 2)):
                 print(f"{ident}: считаю итог")
-                rep, winner = build_report(ident, p)
+                rep, winner, result = build_report(ident, p)
                 if not dry and winner and CONFIG.get("set_winner", True):
                     photos = current_photos(p["product_id"])
                     set_photos(p["offer_id"], cover_url(ident, winner), photos["gallery"], photos["color"])
@@ -497,6 +505,8 @@ def cmd_run(dry=False):
                     notify_tg(f"✅ <b>Тест обложек завершён</b> · 🏪 {p.get('store', '')}\n\n" + md_to_tg(rep),
                               cover_url(ident, winner) if winner else None)
                     p["reported"] = True
+                    p["result"] = {**result, "set_winner": bool(winner and CONFIG.get("set_winner", True)),
+                                   "reported_at": now_msk().date().isoformat()}
                     log(ident, "итог отправлен")
                     save_state(state)
                 else:
@@ -631,6 +641,33 @@ def cmd_restore(ident):
     return 0
 
 
+def cmd_backfill():
+    """Сохранить результаты в state.json для уже завершённых тестов (для архива)."""
+    state = load_state()
+    for ident, p in state.items():
+        if not p.get("reported") or p.get("result"):
+            continue
+        use_account(p.get("account", 1))
+        try:
+            _, winner, result = build_report(ident, p)
+        except (OzonError, NotReady) as e:
+            print(f"{ident}: не удалось — {e}")
+            continue
+        # победителя бот уже поставил при итоге; берём его из журнала, если он отличается
+        logged, when = None, None
+        if LOG.exists():
+            for line in LOG.read_text(encoding="utf-8-sig").splitlines():
+                if f";{ident};поставлена лучшая обложка: " in line:
+                    logged = line.rsplit(": ", 1)[1].strip()
+                if f";{ident};итог отправлен" in line:
+                    when = datetime.strptime(line.split(";")[0][:10], "%d.%m.%Y").date().isoformat()
+        p["result"] = {**result, "winner": logged or winner, "set_winner": bool(logged),
+                       "reported_at": when or now_msk().date().isoformat()}
+        print(f"{ident}: сохранено, победитель {p['result']['winner']}")
+    save_state(state)
+    return 0
+
+
 def cmd_tgtest():
     if not os.environ.get("TG_BOT_TOKEN") or not os.environ.get("TG_CHAT_ID"):
         raise OzonError("в GitHub не заданы секреты TG_BOT_TOKEN и TG_CHAT_ID")
@@ -640,7 +677,7 @@ def cmd_tgtest():
 
 
 def main(argv):
-    cmds = {"tgtest": lambda a: cmd_tgtest(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
+    cmds = {"tgtest": lambda a: cmd_tgtest(), "backfill": lambda a: cmd_backfill(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
             "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "search": lambda a: cmd_search(" ".join(a)), "report": lambda a: cmd_report(a[0]),
             "restore": lambda a: cmd_restore(a[0])}
     if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics", "search") and len(argv) < 2):
