@@ -8,5 +8,6 @@
     "clicks": "session_view_pdp",
     "clicks_title": "Уникальные посетители карточки товара"
   },
-  "set_winner": true
+  "set_winner": true,
+  "baseline_days": 14
 }

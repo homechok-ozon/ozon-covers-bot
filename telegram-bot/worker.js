@@ -1,21 +1,22 @@
 // Telegram-бот теста обложек Ozon — Cloudflare Worker.
 //
-// Команды в Telegram:
-//   /sku 4812546408   (или просто 4812546408) — текущая обложка, лучшая на сейчас, сколько осталось
-//   /list             — все тесты
+// В Telegram:
+//   /start или /list      — выбрать магазин и увидеть тесты по артикулам (кнопки)
+//   /sku <артикул или SKU> — состояние теста: текущая обложка, лучшая, CTR до теста, сколько осталось
+//   можно просто прислать артикул сообщением
 //
 // Секреты Worker (Settings → Variables and Secrets):
-//   TG_BOT_TOKEN      — токен бота от @BotFather
-//   OZON_CLIENT_ID    — Client-Id Ozon
-//   OZON_API_KEY      — ключ API Ozon (роль «Аналитика»)
-//   ALLOWED_CHAT_IDS  — кому бот отвечает, через запятую (свой id бот покажет при первом сообщении)
-// Переменная (не секрет):
-//   REPO              — homechok-ozon/ozon-covers-bot
+//   TG_BOT_TOKEN                       — токен бота от @BotFather
+//   OZON_CLIENT_ID, OZON_API_KEY       — кабинет 1 (роль «Аналитика»)
+//   OZON2_CLIENT_ID, OZON2_API_KEY     — кабинет 2 (если есть)
+//   ALLOWED_CHAT_IDS                   — кому бот отвечает, через запятую
+// Переменная: REPO — homechok-ozon/ozon-covers-bot
 //
-// Один раз после публикации откройте в браузере https://<адрес-воркера>/setup — бот подключится к Telegram.
+// После публикации новой версии откройте https://<адрес-воркера>/setup — бот переподключится к Telegram.
 
 const MSK_OFFSET_H = 3;
 const LOCAL_OFFSET_H = 7; // Новосибирск
+const BASELINE_DAYS = 14;
 
 export default {
   async fetch(request, env) {
@@ -24,88 +25,117 @@ export default {
 
     if (url.pathname === "/setup") {
       const r = await tg(env, "setWebhook", {
-        url: `${url.origin}/tg`,
-        secret_token: secret,
-        allowed_updates: ["message"],
+        url: `${url.origin}/tg`, secret_token: secret, allowed_updates: ["message", "callback_query"],
       });
       await tg(env, "setMyCommands", {
         commands: [
-          { command: "sku", description: "Состояние теста: /sku 4812546408" },
-          { command: "list", description: "Все тесты" },
+          { command: "list", description: "Тесты по магазинам" },
+          { command: "sku", description: "Тест товара: /sku артикул" },
         ],
       });
-      return new Response(r.ok ? "Готово: бот подключён к Telegram." : "Ошибка: " + JSON.stringify(r),
-        { headers: { "content-type": "text/plain; charset=utf-8" } });
+      return text(r.ok ? "Готово: бот подключён к Telegram." : "Ошибка: " + JSON.stringify(r));
     }
 
     if (url.pathname === "/tg" && request.method === "POST") {
       if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) {
         return new Response("forbidden", { status: 403 });
       }
-      const update = await request.json();
-      const msg = update.message;
-      if (msg && msg.text) {
-        try {
-          await handle(env, msg);
-        } catch (e) {
-          await send(env, msg.chat.id, "Ошибка: " + esc(String(e && e.message || e)));
+      const u = await request.json();
+      const chatId = u.message?.chat?.id ?? u.callback_query?.message?.chat?.id;
+      if (!chatId) return new Response("ok");
+      try {
+        if (!allowed(env, chatId)) {
+          await send(env, chatId, `Доступ закрыт.\nВаш chat id: <code>${chatId}</code>\n` +
+            "Добавьте его в ALLOWED_CHAT_IDS в настройках Cloudflare Worker.");
+        } else if (u.callback_query) {
+          await tg(env, "answerCallbackQuery", { callback_query_id: u.callback_query.id });
+          await onButton(env, chatId, u.callback_query.data || "");
+        } else if (u.message?.text) {
+          await onMessage(env, chatId, u.message.text.trim());
         }
+      } catch (e) {
+        await send(env, chatId, "Ошибка: " + esc(String(e?.message || e)));
       }
       return new Response("ok");
     }
-
-    return new Response("Бот обложек Ozon работает.", { headers: { "content-type": "text/plain; charset=utf-8" } });
+    return text("Бот обложек Ozon работает.");
   },
 };
 
 // ---------------------------------------------------------------- команды
 
-async function handle(env, msg) {
-  const chatId = msg.chat.id;
-  const allowed = String(env.ALLOWED_CHAT_IDS || "").split(/[,\s]+/).filter(Boolean);
-  if (!allowed.includes(String(chatId))) {
-    await send(env, chatId,
-      `Доступ закрыт.\nВаш chat id: <code>${chatId}</code>\n` +
-      `Добавьте его в ALLOWED_CHAT_IDS в настройках Cloudflare Worker.`);
-    return;
+async function onMessage(env, chatId, msg) {
+  const [cmd, ...rest] = msg.split(/\s+/);
+  const arg = rest.join(" ").trim();
+  if (/^\/(start|list|help)(@\w+)?$/i.test(cmd)) return chooseStore(env, chatId);
+  if (/^\/sku(@\w+)?$/i.test(cmd)) {
+    if (!arg) return send(env, chatId, "Напишите артикул: <code>/sku артикул</code>, или нажмите /list");
+    return showByArg(env, chatId, arg);
   }
+  if (!msg.startsWith("/")) return showByArg(env, chatId, msg);
+  return chooseStore(env, chatId);
+}
 
-  const text = msg.text.trim();
-  const arg = (text.match(/\d{5,}|[A-Za-z0-9_\-]{3,}$/) || [""])[0];
-
-  if (/^\/start|^\/help/.test(text)) {
-    await send(env, chatId,
-      "Пришлите SKU или артикул товара (например <code>/sku 4812546408</code>) — " +
-      "покажу текущую обложку, лучшую на сейчас и сколько осталось до конца теста.\n/list — все тесты.");
-    return;
+async function onButton(env, chatId, data) {
+  if (data.startsWith("s:")) return listStore(env, chatId, Number(data.slice(2)));
+  if (data.startsWith("p:")) {
+    const { state, config } = await load(env);
+    const key = data.slice(2);
+    if (!state[key]) return send(env, chatId, "Этого теста уже нет.");
+    return status(env, chatId, key, state[key], config);
   }
+}
 
-  const [state, config] = await Promise.all([repoJson(env, "state.json"), repoJson(env, "config.json")]);
+async function chooseStore(env, chatId) {
+  const { state } = await load(env);
+  const stores = storesOf(state);
+  if (!stores.length) return send(env, chatId, "Тестов пока нет.");
+  if (stores.length === 1) return listStore(env, chatId, stores[0].acc);
+  return send(env, chatId, "Выберите магазин:", {
+    inline_keyboard: stores.map((s) => [{ text: `🏪 ${s.name} (${s.count})`, callback_data: `s:${s.acc}` }]),
+  });
+}
 
-  if (/^\/list/.test(text)) {
-    const ids = Object.keys(state || {});
-    if (!ids.length) return send(env, chatId, "Тестов пока нет.");
-    const today = mskToday();
-    const lines = ids.map((id) => {
-      const p = state[id];
-      const per = periods(p, config);
-      const end = per[per.length - 1].d2;
-      const st = p.reported ? "завершён, итог отправлен" : today < p.start ? `старт ${dm(p.start)}`
-        : today > end ? "закончен, жду аналитику" : `идёт, до ${dm(addDays(end, 1))}`;
-      return `<code>${esc(id)}</code> — ${esc(short(p.name))}: ${st}`;
-    });
-    return send(env, chatId, lines.join("\n"));
+async function listStore(env, chatId, acc) {
+  const { state, config } = await load(env);
+  const keys = Object.keys(state).filter((k) => (state[k].account || 1) === acc);
+  if (!keys.length) return send(env, chatId, "В этом магазине тестов нет.");
+  const today = mskToday();
+  const order = (k) => {
+    const p = state[k];
+    return p.stopped ? 4 : p.reported ? 3 : today < p.start ? 1 : 0;
+  };
+  keys.sort((a, b) => order(a) - order(b) || state[a].start.localeCompare(state[b].start));
+  const lines = keys.map((k) => `<code>${esc(state[k].offer_id)}</code> — ${statusLine(state[k], config, today)}`);
+  const name = state[keys[0]].store || `Кабинет ${acc}`;
+  const buttons = [];
+  for (let i = 0; i < keys.length; i += 2) {
+    buttons.push(keys.slice(i, i + 2).map((k) => ({ text: short(state[k].offer_id, 30), callback_data: `p:${k}` })));
   }
+  return send(env, chatId,
+    `🏪 <b>${esc(name)}</b> · тестов: ${keys.length}\n\n${lines.join("\n")}\n\n` +
+    "Нажмите на артикул, чтобы скопировать, или на кнопку ниже, чтобы открыть результат.",
+    { inline_keyboard: buttons });
+}
 
-  if (!arg) return send(env, chatId, "Пришлите SKU или артикул, например <code>/sku 4812546408</code>");
+function statusLine(p, config, today) {
+  if (p.stopped) return "остановлен";
+  const per = periods(p, config);
+  const end = per[per.length - 1].d2;
+  if (p.reported) return "завершён, лучшая обложка поставлена";
+  if (today < p.start) return `старт ${when(p.start)}`;
+  if (today > end) return "закончен, жду аналитику для итога";
+  const cur = per.find((x) => x.d1 <= today && today <= x.d2);
+  return `обложка ${cur.i + 1}/${per.length}, до ${when(addDays(end, 1))}`;
+}
 
+async function showByArg(env, chatId, arg) {
+  const { state, config } = await load(env);
   const key = findKey(state, arg);
   if (!key) {
-    return send(env, chatId,
-      `Теста по <code>${esc(arg)}</code> нет. Если обложки только что загружены — ` +
-      "тест появится в течение часа и начнётся со следующих суток по Москве.");
+    return send(env, chatId, `Теста по <code>${esc(arg)}</code> нет. Список тестов — /list`);
   }
-  await status(env, chatId, key, state[key], config);
+  return status(env, chatId, key, state[key], config);
 }
 
 async function status(env, chatId, key, p, config) {
@@ -115,71 +145,87 @@ async function status(env, chatId, key, p, config) {
   const end = per[n - 1].d2;
   const coverUrl = (c) => `https://raw.githubusercontent.com/${env.REPO}/main/covers/` +
     `${encodeURIComponent(key)}/${encodeURIComponent(c)}`;
+  const head = `🏪 ${esc(p.store || "Кабинет " + (p.account || 1))} · <code>${esc(p.offer_id)}</code>\n` +
+    `${n} обложек по ${config.days_per_cover} дн.`;
 
-  // аналитика по прошедшим дням теста
+  if (p.stopped) return send(env, chatId, `${head}\n\nТест остановлен, исходные фото возвращены.`);
+
+  // аналитика: 14 дней до старта + дни теста
   const yesterday = addDays(today, -1);
   const lastDay = end < yesterday ? end : yesterday;
-  let data = {};
-  if (lastDay >= p.start) {
-    data = await analytics(env, p.sku, p.start, lastDay,
-      [config.metrics.impressions, config.metrics.clicks]);
+  const from = addDays(p.start, -BASELINE_DAYS);
+  const data = lastDay >= from
+    ? await analytics(env, p.account || 1, p.sku, from, lastDay, [config.metrics.impressions, config.metrics.clicks])
+    : {};
+  let bImp = 0, bClk = 0;
+  for (let d = from; d < p.start && d <= lastDay; d = addDays(d, 1)) {
+    if (data[d]) { bImp += data[d][0]; bClk += data[d][1]; }
   }
+  const base = bImp ? (bClk / bImp) * 100 : null;
+  const baseLine = base === null ? "📊 CTR до теста: нет данных"
+    : `📊 <b>CTR до теста: ${pct(base)}</b> (${BASELINE_DAYS} дн. до старта, показы ${num(bImp)})`;
+  const vs = (ctr) => (base === null || ctr === null) ? "" : ` (${delta(ctr - base)} к «до»)`;
+
   const stats = per.map((x) => {
     let imp = 0, clk = 0, days = 0;
     for (let d = x.d1; d <= x.d2 && d <= lastDay; d = addDays(d, 1)) {
-      const v = data[d];
-      if (v) { imp += v[0]; clk += v[1]; days++; }
+      if (data[d]) { imp += data[d][0]; clk += data[d][1]; days++; }
     }
     return { ...x, imp, clk, days, ctr: imp ? (clk / imp) * 100 : null, done: x.d2 <= lastDay && days > 0 };
   });
 
-  const head = `<b>${esc(short(p.name))}</b>\nSKU ${p.sku} · ${n} обложек по ${config.days_per_cover} дн.`;
-
-  // текущая обложка
-  const cur = per.find((x) => x.d1 <= today && today <= x.d2);
   if (today < p.start) {
-    await send(env, chatId, `${head}\n\nТест ещё не начался: старт ${when(p.start)}.`);
-    return;
+    return send(env, chatId, `${head}\n\n${baseLine}\n\nТест ещё не начался: старт ${when(p.start)}.`);
   }
+
+  const cur = per.find((x) => x.d1 <= today && today <= x.d2);
   if (cur) {
     const s = stats[cur.i];
-    const sofar = s.imp ? `\nПока: CTR ${pct(s.ctr)}, показы ${num(s.imp)} (${s.days} дн.)` : "\nДанных аналитики по ней пока нет.";
+    const sofar = s.imp ? `\nПока: CTR ${pct(s.ctr)}${vs(s.ctr)}, показы ${num(s.imp)} (${s.days} дн.)`
+      : "\nДанных аналитики по ней пока нет.";
     await photo(env, chatId, coverUrl(cur.c),
-      `${head}\n\n<b>Сейчас стоит: ${cur.i + 1}/${n}</b> · ${esc(cur.c)}\n` +
+      `${head}\n${baseLine}\n\n<b>Сейчас стоит: ${cur.i + 1}/${n}</b> · ${esc(cur.c)}\n` +
       `${when(cur.d1)} — ${when(addDays(cur.d2, 1))}${sofar}`);
   } else {
-    const winner = p.reported ? "Тест завершён, лучшая обложка поставлена на главное фото." :
-      "Все обложки отработали, жду аналитику за последний день — итог придёт сам.";
-    await send(env, chatId, `${head}\n\n${winner}`);
+    const state = p.reported ? "Тест завершён, лучшая обложка поставлена на главное фото."
+      : "Все обложки отработали, жду аналитику за последний день — итог придёт сам.";
+    await send(env, chatId, `${head}\n${baseLine}\n\n${state}`);
   }
 
-  // лучшая среди полностью отработавших
   const done = stats.filter((s) => s.done && s.ctr !== null);
   if (done.length) {
     const best = done.reduce((a, b) => (b.ctr > a.ctr ? b : a));
     const table = [...done].sort((a, b) => b.ctr - a.ctr)
-      .map((s) => `${s.i + 1}. ${esc(s.c)} — CTR ${pct(s.ctr)}, показы ${num(s.imp)}`).join("\n");
+      .map((s) => `${s.i + 1}. ${esc(s.c)} — CTR ${pct(s.ctr)}${vs(s.ctr)}, показы ${num(s.imp)}`).join("\n");
     await photo(env, chatId, coverUrl(best.c),
       `🏆 <b>Лучшая на сейчас: ${best.i + 1}/${n}</b> · ${esc(best.c)}\n` +
-      `CTR ${pct(best.ctr)}, показы ${num(best.imp)}, клики ${num(best.clk)}\n\n` +
+      `CTR ${pct(best.ctr)}${vs(best.ctr)}, показы ${num(best.imp)}, клики ${num(best.clk)}\n\n` +
       `Отработали ${done.length} из ${n}:\n${table}`);
   } else {
     await send(env, chatId, "Лучшей пока нет: ни одна обложка ещё не отработала полностью.");
   }
 
-  // сколько осталось
   const left = per.filter((x) => x.d1 > today).length;
   const endAt = addDays(end, 1);
   const msLeft = Date.parse(endAt + "T00:00:00+03:00") - Date.now();
   if (msLeft > 0) {
     const d = Math.floor(msLeft / 864e5), h = Math.floor((msLeft % 864e5) / 36e5);
-    await send(env, chatId,
-      `⏳ После текущей осталось обложек: ${left}.\n` +
+    await send(env, chatId, `⏳ После текущей осталось обложек: ${left}.\n` +
       `Тест закончится ${when(endAt)} (через ${d} дн. ${h} ч), итог придёт после выгрузки аналитики за последний день.`);
   }
 }
 
 // ---------------------------------------------------------------- данные
+
+function storesOf(state) {
+  const by = {};
+  for (const p of Object.values(state)) {
+    const acc = p.account || 1;
+    by[acc] = by[acc] || { acc, name: p.store || `Кабинет ${acc}`, count: 0 };
+    by[acc].count++;
+  }
+  return Object.values(by).sort((a, b) => a.acc - b.acc);
+}
 
 function periods(p, config) {
   const d = config.days_per_cover;
@@ -188,10 +234,17 @@ function periods(p, config) {
 
 function findKey(state, arg) {
   if (!state) return null;
+  const a = arg.trim().toLowerCase();
   if (state[arg]) return arg;
-  return Object.keys(state).find((k) =>
-    String(state[k].sku) === arg || String(state[k].offer_id) === arg ||
-    String(state[k].product_id) === arg) || null;
+  return Object.keys(state).find((k) => {
+    const p = state[k];
+    return [k, p.sku, p.offer_id, p.product_id].some((v) => String(v ?? "").toLowerCase() === a);
+  }) || null;
+}
+
+async function load(env) {
+  const [state, config] = await Promise.all([repoJson(env, "state.json"), repoJson(env, "config.json")]);
+  return { state: state || {}, config };
 }
 
 async function repoJson(env, path) {
@@ -202,10 +255,18 @@ async function repoJson(env, path) {
   return r.json();
 }
 
-async function analytics(env, sku, from, to, metrics) {
+function creds(env, acc) {
+  const prefix = acc === 1 ? "OZON" : `OZON${acc}`;
+  const cid = env[`${prefix}_CLIENT_ID`], key = env[`${prefix}_API_KEY`];
+  if (!cid || !key) throw new Error(`в Cloudflare не заданы ${prefix}_CLIENT_ID и ${prefix}_API_KEY`);
+  return { cid, key };
+}
+
+async function analytics(env, acc, sku, from, to, metrics) {
+  const { cid, key } = creds(env, acc);
   const r = await fetch("https://api-seller.ozon.ru/v1/analytics/data", {
     method: "POST",
-    headers: { "Client-Id": env.OZON_CLIENT_ID, "Api-Key": env.OZON_API_KEY, "Content-Type": "application/json" },
+    headers: { "Client-Id": cid, "Api-Key": key, "Content-Type": "application/json" },
     body: JSON.stringify({
       date_from: from, date_to: to, metrics, dimension: ["sku", "day"],
       filters: [{ key: "sku", op: "EQ", value: String(sku) }], limit: 1000, offset: 0,
@@ -223,6 +284,10 @@ async function analytics(env, sku, from, to, metrics) {
 
 // ---------------------------------------------------------------- Telegram
 
+function allowed(env, chatId) {
+  return String(env.ALLOWED_CHAT_IDS || "").split(/[,\s]+/).filter(Boolean).includes(String(chatId));
+}
+
 async function tg(env, method, body) {
   const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/${method}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -230,18 +295,24 @@ async function tg(env, method, body) {
   return r.json();
 }
 
-function send(env, chatId, text) {
-  return tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true });
+function send(env, chatId, msg, keyboard) {
+  const body = { chat_id: chatId, text: msg, parse_mode: "HTML", disable_web_page_preview: true };
+  if (keyboard) body.reply_markup = keyboard;
+  return tg(env, "sendMessage", body);
 }
 
 async function photo(env, chatId, url, caption) {
-  const r = await tg(env, "sendPhoto", { chat_id: chatId, photo: url, caption, parse_mode: "HTML" });
+  const r = await tg(env, "sendPhoto", { chat_id: chatId, photo: url, caption: caption.slice(0, 1024), parse_mode: "HTML" });
   if (!r.ok) await send(env, chatId, `${caption}\n\n<a href="${url}">картинка</a>`);
 }
 
 async function webhookSecret(env) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("covers:" + env.TG_BOT_TOKEN));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+}
+
+function text(s) {
+  return new Response(s, { headers: { "content-type": "text/plain; charset=utf-8" } });
 }
 
 // ---------------------------------------------------------------- форматирование
@@ -254,24 +325,23 @@ function addDays(iso, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
-function dm(iso) {
-  return `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
-}
 // начало суток iso по Москве → время по Новосибирску
 function when(iso) {
-  const t = new Date(Date.parse(iso + "T00:00:00+03:00") + LOCAL_OFFSET_H * 36e5);
-  const s = t.toISOString();
+  const s = new Date(Date.parse(iso + "T00:00:00+03:00") + LOCAL_OFFSET_H * 36e5).toISOString();
   return `${s.slice(8, 10)}.${s.slice(5, 7)} ${s.slice(11, 16)}`;
 }
 function pct(x) {
   return x === null ? "—" : x.toFixed(2).replace(".", ",") + "%";
 }
+function delta(d) {
+  return (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(2).replace(".", ",") + " п.п.";
+}
 function num(x) {
   return Math.round(x).toLocaleString("ru-RU");
 }
-function short(s) {
+function short(s, n) {
   s = String(s || "");
-  return s.length > 60 ? s.slice(0, 57) + "…" : s;
+  return s.length > n ? s.slice(0, n - 1) + "…" : s;
 }
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

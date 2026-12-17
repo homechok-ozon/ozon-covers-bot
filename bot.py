@@ -13,7 +13,7 @@
   python bot.py report ID         посчитать CTR сейчас (по уже прошедшим дням)
   python bot.py restore ID        вернуть фото, какими они были до ротации
 
-Переменные окружения: OZON_CLIENT_ID, OZON_API_KEY; COVERS_BASE_URL (публичный
+Переменные окружения: OZON_CLIENT_ID, OZON_API_KEY (+ OZON2_… для второго кабинета); COVERS_BASE_URL (публичный
 адрес папки covers/, по умолчанию raw.githubusercontent.com репозитория);
 GITHUB_TOKEN + GITHUB_REPOSITORY — чтобы итог пришёл письмом (через issue).
 """
@@ -65,10 +65,58 @@ def local_str(dt):
 
 # ---------------------------------------------------------------- API Ozon
 
+ACC = 1           # текущий кабинет Ozon (номер)
+_STORE_NAMES = {}
+
+
+def accounts():
+    """{номер: (client_id, api_key)} — все кабинеты, ключи которых заданы."""
+    out = {}
+    for n, prefix in ((1, "OZON"), (2, "OZON2"), (3, "OZON3")):
+        cid, key = os.environ.get(f"{prefix}_CLIENT_ID"), os.environ.get(f"{prefix}_API_KEY")
+        if cid and key:
+            out[n] = (cid, key)
+    return out
+
+
+def use_account(n):
+    global ACC
+    ACC = int(n or 1)
+
+
+def store_name(n=None):
+    """Название магазина: config.json → stores, иначе из кабинета Ozon."""
+    n = int(n or ACC)
+    custom = CONFIG.get("stores", {}).get(str(n))
+    if custom:
+        return custom
+    if n not in _STORE_NAMES:
+        name = None
+        prev = ACC
+        try:
+            use_account(n)
+            r = call("/v1/seller/info", {}, retries=1)
+            for path in (("company", "name"), ("name",), ("result", "company_name"),
+                         ("result", "name"), ("company_name",)):
+                v = r
+                for k in path:
+                    v = v.get(k) if isinstance(v, dict) else None
+                if isinstance(v, str) and v.strip():
+                    name = v.strip()
+                    break
+        except OzonError:
+            pass
+        finally:
+            use_account(prev)
+        _STORE_NAMES[n] = name or f"Кабинет {n}"
+    return _STORE_NAMES[n]
+
+
 def call(path, body, retries=5):
-    cid, key = os.environ.get("OZON_CLIENT_ID"), os.environ.get("OZON_API_KEY")
-    if not cid or not key:
-        raise OzonError("не заданы OZON_CLIENT_ID и OZON_API_KEY")
+    creds = accounts().get(ACC)
+    if not creds:
+        raise OzonError(f"не заданы ключи кабинета {ACC} (OZON{'' if ACC == 1 else ACC}_CLIENT_ID / _API_KEY)")
+    cid, key = creds
     data = json.dumps(body).encode()
     delay = 1
     for attempt in range(retries + 1):
@@ -98,7 +146,19 @@ def call(path, body, retries=5):
 
 
 def find_product(ident):
-    """Артикул продавца или SKU Ozon -> {offer_id, sku, product_id, name}."""
+    """Ищет товар во всех кабинетах; ставит найденный кабинет текущим."""
+    for n in accounts():
+        use_account(n)
+        prod = _find_in_account(ident)
+        if prod:
+            prod["account"] = n
+            return prod
+    use_account(1)
+    return None
+
+
+def _find_in_account(ident):
+    """Артикул продавца, SKU или ID товара -> {offer_id, sku, product_id, name}."""
     def pick(items):
         if not items:
             return None
@@ -231,6 +291,7 @@ def write_schedule(state):
 # ------------------------------------------------------------------- отчёт
 
 def build_report(ident, p, partial=False):
+    use_account(p.get("account", 1))
     m = CONFIG["metrics"]
     keys = [m["impressions"], m["clicks"]]
     today = now_msk().date()
@@ -238,10 +299,18 @@ def build_report(ident, p, partial=False):
     if not pers:
         raise OzonError("ещё ни одна обложка не простояла полный день")
     last = min(pers[-1][3], today - timedelta(days=1))
-    data = analytics_by_day(p["sku"], pers[0][2], last, keys)
+    base_days = CONFIG.get("baseline_days", 14)
+    start = date.fromisoformat(p["start"])
+    data = analytics_by_day(p["sku"], start - timedelta(days=base_days), last, keys)
     waited = (today - pers[-1][3]).days
     if not partial and not data.get(last, [0])[0] and waited < 5:
         raise NotReady(f"в аналитике ещё нет данных за {last:%d.%m}")
+
+    bdays = [start - timedelta(days=k) for k in range(1, base_days + 1)]
+    b_imp = sum(data.get(d, [0, 0])[0] for d in bdays)
+    b_clk = sum(data.get(d, [0, 0])[1] for d in bdays)
+    b_ctr = b_clk / b_imp * 100 if b_imp else None
+
     lines, rows = [], []
     for i, c, d1, d2 in pers:
         days = [d1 + timedelta(days=k) for k in range((min(d2, last) - d1).days + 1)]
@@ -251,15 +320,30 @@ def build_report(ident, p, partial=False):
         rows.append((c, d1, d2, imp, clk, ctr))
     best = max(rows, key=lambda r: r[5])
     url = cover_url
-    lines.append(f"## {p.get('name') or ident}")
-    lines.append(f"Артикул {p['offer_id']}, SKU {p['sku']}. Каждая обложка стояла {CONFIG['days_per_cover']} дн., "
+
+    def delta(ctr):
+        if b_ctr is None:
+            return "—"
+        d = ctr - b_ctr
+        return f"{d:+.2f} п.п.".replace("-", "−")
+
+    store = p.get("store") or store_name(p.get("account", 1))
+    lines.append(f"## {store} · {p['offer_id']}")
+    lines.append(f"{p.get('name') or ''}")
+    lines.append(f"SKU {p['sku']}. Каждая обложка стояла {CONFIG['days_per_cover']} дн., "
                  f"даты по Москве. CTR = клики / показы.\n")
-    lines.append("| Обложка | Период | Показы | Клики | CTR |")
-    lines.append("|---|---|--:|--:|--:|")
+    if b_ctr is not None:
+        n_imp, n_clk = f"{b_imp:,.0f}".replace(",", " "), f"{b_clk:,.0f}".replace(",", " ")
+        lines.append(f"**CTR до теста: {b_ctr:.2f}%** — {base_days} дн. до старта "
+                     f"({bdays[-1]:%d.%m}–{bdays[0]:%d.%m}), показы {n_imp}, клики {n_clk}\n")
+    else:
+        lines.append(f"CTR до теста: нет данных за {base_days} дн. до старта\n")
+    lines.append("| Обложка | Период | Показы | Клики | CTR | К «до» |")
+    lines.append("|---|---|--:|--:|--:|--:|")
     for c, d1, d2, imp, clk, ctr in sorted(rows, key=lambda r: -r[5]):
         mark = " 🏆" if (c, d1) == (best[0], best[1]) else ""
-        lines.append(f"| [{c}]({url(ident, c)}){mark} | {d1:%d.%m}–{d2:%d.%m} | {imp:,.0f} | {clk:,.0f} | {ctr:.2f}% |"
-                     .replace(",", " "))
+        lines.append((f"| [{c}]({url(ident, c)}){mark} | {d1:%d.%m}–{d2:%d.%m} | {imp:,.0f} | {clk:,.0f} | "
+                      f"{ctr:.2f}% |").replace(",", " ") + f" {delta(ctr)} |")
     lines.append(f"\nПоказы — «{m['impressions_title']}», клики — «{m['clicks_title']}», "
                  f"за период, пока стояла обложка.")
     has_data = any(r[3] for r in rows)
@@ -276,10 +360,11 @@ def md_to_tg(md):
     for line in md.splitlines():
         if line.startswith("|---") or line.startswith("| Обложка"):
             continue
-        m = re.match(r"\| \[(.+?)\]\(.*?\)(.*?) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|", line)
+        m = re.match(r"\| \[(.+?)\]\(.*?\)(.*?) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|", line)
         if m:
-            c, mark, per, imp, clk, ctr = m.groups()
-            out.append(f"{html.escape(c)}{mark} — CTR <b>{ctr}</b>, показы {imp}, клики {clk} ({per})")
+            c, mark, per, imp, clk, ctr, dl = m.groups()
+            dl = "" if dl == "—" else f" ({dl} к «до»)"
+            out.append(f"{html.escape(c)}{mark} — CTR <b>{ctr}</b>{dl}, показы {imp}, клики {clk}, {per}")
             continue
         line = re.sub(r"^## (.*)", r"<b>\1</b>", html.escape(line))
         line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", line)
@@ -355,7 +440,8 @@ def cmd_run(dry=False):
             print(f"{ident}: ОШИБКА {e}")
             continue
         start = today + timedelta(days=1)
-        state[ident] = {**prod, "covers": covers, "start": start.isoformat(), "applied": None}
+        state[ident] = {**prod, "store": store_name(prod["account"]), "covers": covers,
+                        "start": start.isoformat(), "applied": None}
         print(f"{ident}: новая ротация, {len(covers)} обложек, старт {start:%d.%m} 00:00 МСК")
         if not dry:
             log(ident, f"запланирована ротация {len(covers)} обложек с {start:%d.%m}")
@@ -364,6 +450,10 @@ def cmd_run(dry=False):
     for ident, p in state.items():
         if p.get("reported") or p.get("stopped"):
             continue
+        use_account(p.get("account", 1))
+        if not p.get("account") or not p.get("store"):
+            p["account"] = p.get("account", 1)
+            p["store"] = store_name(p["account"])
         pers = periods(p)
         current = next((x for x in pers if x[2] <= today <= x[3]), None)
         try:
@@ -403,8 +493,8 @@ def cmd_run(dry=False):
                 if not dry:
                     REPORTS.mkdir(exist_ok=True)
                     (REPORTS / f"{ident}.md").write_text(rep, encoding="utf-8")
-                    notify(f"Итог обложек: {p.get('name') or ident}", rep)
-                    notify_tg("✅ <b>Тест обложек завершён</b>\n\n" + md_to_tg(rep),
+                    notify(f"Итог обложек: {p.get('store', '')} · {p['offer_id']}", rep)
+                    notify_tg(f"✅ <b>Тест обложек завершён</b> · 🏪 {p.get('store', '')}\n\n" + md_to_tg(rep),
                               cover_url(ident, winner) if winner else None)
                     p["reported"] = True
                     log(ident, "итог отправлен")
@@ -427,23 +517,31 @@ def cmd_run(dry=False):
 
 def cmd_check():
     problems = 0
-    roles = call("/v1/roles", {})
-    methods = {m for r in roles.get("roles", []) for m in r.get("methods", [])}
-    print("Ключ действует до:", roles.get("expires_at", "?"))
-    for m in (IMPORT_METHOD, "/v2/product/pictures/info", "/v3/product/info/list",
-              "/v1/product/import/info", "/v1/analytics/data"):
-        ok = m in methods
-        problems += not ok
-        print(f"  {'ок ' if ok else 'НЕТ'} {m}")
+    accs = accounts()
+    if not accs:
+        raise OzonError("не задан ни один ключ Ozon")
+    for n in accs:
+        use_account(n)
+        print(f"== Кабинет {n}: {store_name(n)}")
+        roles = call("/v1/roles", {})
+        methods = {m for r in roles.get("roles", []) for m in r.get("methods", [])}
+        print("Ключ действует до:", roles.get("expires_at", "?"))
+        for m in (IMPORT_METHOD, "/v2/product/pictures/info", "/v3/product/info/list",
+                  "/v1/product/import/info", "/v1/analytics/data"):
+            ok = m in methods
+            problems += not ok
+            print(f"  {'ок ' if ok else 'НЕТ'} {m}")
+    state = load_state()
     for folder in sorted(x for x in COVERS.iterdir() if x.is_dir()) if COVERS.exists() else []:
+        if folder.name in state:
+            continue
         prod = find_product(folder.name)
         n = len(cover_files(folder))
         if not prod:
             problems += 1
-            print(f"  {folder.name}: НЕ НАЙДЕН на Ozon")
+            print(f"  {folder.name}: НЕ НАЙДЕН ни в одном кабинете")
         else:
-            print(f"  {folder.name}: {prod['name'][:50]} (SKU {prod['sku']}), обложек: {n}, "
-                  f"ротация {n * CONFIG['days_per_cover']} дн.")
+            print(f"  {folder.name}: {store_name(prod['account'])} · {prod['offer_id']}, обложек: {n}")
     print("Всё в порядке" if not problems else f"Проблем: {problems}")
     return 1 if problems else 0
 
@@ -452,6 +550,7 @@ def get_p(ident):
     p = load_state().get(ident)
     if not p:
         raise OzonError("этого товара нет в ротации (state.json)")
+    use_account(p.get("account", 1))
     return p
 
 
@@ -491,7 +590,15 @@ def cmd_metrics(ident):
 
 
 def cmd_search(text):
-    """Товары кабинета, в названии или артикуле которых есть text."""
+    """Товары всех кабинетов, в названии или артикуле которых есть text."""
+    for n in accounts():
+        use_account(n)
+        print(f"== {store_name(n)}")
+        _search_account(text)
+    return 0
+
+
+def _search_account(text):
     ids, last = [], ""
     while True:
         r = call("/v3/product/list", {"filter": {"visibility": "ALL"}, "last_id": last, "limit": 1000}).get("result", {})
@@ -508,7 +615,6 @@ def cmd_search(text):
                 sku = i.get("sku") or next((x.get("sku") for x in i.get("sources", []) if x.get("sku")), "")
                 print(f"SKU {sku} | ID {i['id']} | {i['offer_id']} | {i.get('name', '')[:80]}")
     print(f"Всего товаров в кабинете: {len(ids)}, найдено: {found}")
-    return 0
 
 
 def cmd_restore(ident):
