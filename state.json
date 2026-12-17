@@ -612,5 +612,23 @@
     },
     "account": 1,
     "store": "ПроСто"
+  },
+  "1570713090": {
+    "offer_id": "SetttsA_beige_38",
+    "sku": 1570713090,
+    "product_id": 1047882372,
+    "name": "STICKERMAN Накладки на ножки стула / мебели, наклейки на ножки стула, 38 мм, 16 шт",
+    "account": 2,
+    "store": "HOMECHOK",
+    "covers": [
+      "01.png",
+      "02.png",
+      "03.png",
+      "04.png",
+      "05.png",
+      "06.png"
+    ],
+    "start": "2026-12-18",
+    "applied": null
   }
 }
