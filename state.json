@@ -385,7 +385,7 @@
       "07.png"
     ],
     "start": "2026-12-12",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-x/22286237649.jpg",
       "gallery": [
@@ -431,7 +431,54 @@
       "color": null
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 5.026,
+        "imp": 44389.0,
+        "clk": 2231.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-12",
+          "to": "2026-12-13",
+          "imp": 5151.0,
+          "clk": 294.0,
+          "ctr": 5.7076
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-14",
+          "to": "2026-12-15",
+          "imp": 4241.0,
+          "clk": 330.0,
+          "ctr": 7.7812
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-16",
+          "to": "2026-12-17",
+          "imp": 3684.0,
+          "clk": 212.0,
+          "ctr": 5.7546
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-18",
+          "to": "2026-12-19",
+          "imp": 4068.0,
+          "clk": 179.0,
+          "ctr": 4.4002
+        }
+      ],
+      "winner": "02.png",
+      "set_winner": true,
+      "reported_at": "2026-12-20"
+    }
   },
   "6215799162": {
     "offer_id": "sockVS_blackmat_16",
@@ -506,7 +553,7 @@
       "07.jpg"
     ],
     "start": "2026-12-16",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-v/22162196335.jpg",
       "gallery": [
@@ -692,7 +739,7 @@
       "06.png"
     ],
     "start": "2026-12-18",
-    "applied": 0,
+    "applied": 1,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-s/22419917920.jpg",
       "gallery": [
