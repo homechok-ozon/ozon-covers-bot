@@ -218,10 +218,10 @@ function days(a, b) {
 function cartLine(c) {
   if (!c) return "";
   const b = c.before, t = c.during;
-  let s = `🛒 <b>В корзину из карточки:</b> до теста <b>${pct(b.conv)}</b> (${days(b.from, b.to)} дн., ` +
+  let s = `🛒 <b>В корзину из карточки (API):</b> до теста <b>${pct(b.conv)}</b> (${days(b.from, b.to)} дн., ` +
     `${dm(b.from)}–${dm(b.to)}) → за тест <b>${pct(t.conv)}</b> (${days(t.from, t.to)} дн., ${dm(t.from)}–${dm(t.to)})`;
   if (b.conv !== null && t.conv !== null) s += `, ${delta(t.conv - b.conv)}`;
-  return s;
+  return s + "\n<i>Цифры API Ozon ниже кабинетных — смотрим на разницу «до» и «после».</i>";
 }
 
 async function cartLive(env, p, config, lastDay) {

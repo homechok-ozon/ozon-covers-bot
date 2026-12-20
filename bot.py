@@ -363,6 +363,8 @@ def build_report(ident, p, partial=False):
                       f"{ctr:.2f}% |").replace(",", " ") + f" {delta(ctr)} |")
     lines.append(f"\nПоказы — «{m['impressions_title']}», клики — «{m['clicks_title']}», "
                  f"за период, пока стояла обложка.")
+    lines.append("Все цифры — по данным API Ozon: они ниже кабинетных, сравнивать стоит разницу «до» и «после», "
+                 "а не проценты с кабинетом.")
     has_data = any(r[3] for r in rows)
     if not has_data:
         lines.append("\n⚠️ Ozon вернул нулевые показы — проверьте роль «Аналитика» и подписку Premium.")
@@ -390,7 +392,7 @@ def cart_line(before, during):
     """Строка про конверсию из карточки в корзину: до теста и за время теста."""
     d1, d2 = date.fromisoformat(before["from"]), date.fromisoformat(before["to"])
     t1, t2 = date.fromisoformat(during["from"]), date.fromisoformat(during["to"])
-    s = (f"🛒 **Конверсия из карточки в корзину:** до теста {_fmt_pct(before['conv'])} "
+    s = (f"🛒 **Конверсия из карточки в корзину (API):** до теста {_fmt_pct(before['conv'])} "
          f"({(d2 - d1).days + 1} дн., {d1:%d.%m}–{d2:%d.%m}) → за тест {_fmt_pct(during['conv'])} "
          f"({(t2 - t1).days + 1} дн., {t1:%d.%m}–{t2:%d.%m})")
     if before["conv"] is not None and during["conv"] is not None:
