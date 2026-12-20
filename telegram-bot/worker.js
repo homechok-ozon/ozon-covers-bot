@@ -18,6 +18,8 @@
 const MSK_OFFSET_H = 3;
 const LOCAL_OFFSET_H = 7; // Новосибирск
 const BASELINE_DAYS = 14;
+// конверсия из карточки в корзину = добавления в корзину из карточки / уникальные посетители карточки
+const CART_METRICS = ["hits_tocart_pdp", "session_view_pdp"];
 
 export default {
   async fetch(request, env) {
@@ -157,6 +159,10 @@ async function archiveItem(env, chatId, key, p, config) {
     `Тест ${dm(first.from)}–${dm(last.to)}, обложек: ${covers.length}, по ${config.days_per_cover} дн.`;
   const baseLine = base === null ? "CTR до теста: нет данных"
     : `📊 CTR до теста: <b>${pct(base)}</b> (показы ${num(r.baseline.imp)}, клики ${num(r.baseline.clk)})`;
+  let cart = r.cart;
+  if (!cart) {
+    try { cart = await cartLive(env, p, config, last.to); } catch (e) { cart = null; }
+  }
   const w = covers.find((c) => c.cover === r.winner) || covers.reduce((a, b) => (b.ctr > a.ctr ? b : a));
   await photo(env, chatId, coverUrl(w.cover),
     `${head}\n\n🏆 <b>Лучшая: ${esc(w.cover)}</b>\nCTR <b>${pct(w.ctr)}</b>${vs(w.ctr)}\n` +
@@ -164,23 +170,59 @@ async function archiveItem(env, chatId, key, p, config) {
     (r.set_winner ? "\n✅ Поставлена на главное фото" : ""));
   const rows = covers.map((c) =>
     `${c.cover === w.cover ? "🏆" : "▫️"} <b>${esc(c.cover)}</b> — CTR ${pct(c.ctr)}${vs(c.ctr)}\n` +
-    `      показы ${num(c.imp)}, клики ${num(c.clk)}, ${dm(c.from)}–${dm(c.to)}`);
-  return send(env, chatId, `${baseLine}\n\n${rows.join("\n")}`);
+    `      показы ${num(c.imp)}, клики ${num(c.clk)}` +
+    (c.cart !== undefined && c.cart !== null ? `, в корзину ${pct(c.cart)}` : "") + `, ${dm(c.from)}–${dm(c.to)}`);
+  return send(env, chatId, `${baseLine}\n${cartLine(cart)}\n\n${rows.join("\n")}`);
 }
 
 async function computeResult(env, p, config) {
   const per = periods(p, config);
-  const from = addDays(p.start, -BASELINE_DAYS), to = per[per.length - 1].d2;
-  const data = await analytics(env, p.account || 1, p.sku, from, to, [config.metrics.impressions, config.metrics.clicks]);
+  const L = testLen(p, config);
+  const from = addDays(p.start, -Math.max(BASELINE_DAYS, L)), to = per[per.length - 1].d2;
+  const data = await analytics(env, p.account || 1, p.sku, from, to,
+    [config.metrics.impressions, config.metrics.clicks, ...CART_METRICS]);
   const sum = (a, b) => {
     let imp = 0, clk = 0;
     for (let d = a; d <= b; d = addDays(d, 1)) if (data[d]) { imp += data[d][0]; clk += data[d][1]; }
     return { imp, clk, ctr: imp ? (clk / imp) * 100 : 0 };
   };
-  const b = sum(from, addDays(p.start, -1));
-  const covers = per.map((x) => ({ cover: x.c, from: x.d1, to: x.d2, ...sum(x.d1, x.d2) }));
-  return { baseline: { ...b, ctr: b.imp ? b.ctr : null }, covers,
+  const b = sum(addDays(p.start, -BASELINE_DAYS), addDays(p.start, -1));
+  const covers = per.map((x) => ({ cover: x.c, from: x.d1, to: x.d2, ...sum(x.d1, x.d2),
+    cart: cartSum(data, x.d1, x.d2, 2).conv }));
+  const cart = { before: cartSum(data, addDays(p.start, -L), addDays(p.start, -1), 2), during: cartSum(data, p.start, to, 2) };
+  return { baseline: { ...b, ctr: b.imp ? b.ctr : null }, covers, cart,
     winner: covers.reduce((a, c) => (c.ctr > a.ctr ? c : a)).cover };
+}
+
+function testLen(p, config) {
+  return p.covers.length * config.days_per_cover;
+}
+
+// сумма конверсии в корзину за дни a..b; i — индекс hits_tocart_pdp в данных (следом session_view_pdp)
+function cartSum(data, a, b, i) {
+  let tocart = 0, views = 0;
+  for (let d = a; d <= b; d = addDays(d, 1)) if (data[d]) { tocart += data[d][i]; views += data[d][i + 1]; }
+  return { from: a, to: b, tocart, views, conv: views ? (tocart / views) * 100 : null };
+}
+
+function days(a, b) {
+  return Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+}
+
+function cartLine(c) {
+  if (!c) return "";
+  const b = c.before, t = c.during;
+  let s = `🛒 <b>В корзину из карточки:</b> до теста <b>${pct(b.conv)}</b> (${days(b.from, b.to)} дн., ` +
+    `${dm(b.from)}–${dm(b.to)}) → за тест <b>${pct(t.conv)}</b> (${days(t.from, t.to)} дн., ${dm(t.from)}–${dm(t.to)})`;
+  if (b.conv !== null && t.conv !== null) s += `, ${delta(t.conv - b.conv)}`;
+  return s;
+}
+
+async function cartLive(env, p, config, lastDay) {
+  const L = testLen(p, config);
+  const from = addDays(p.start, -L);
+  const data = await analytics(env, p.account || 1, p.sku, from, lastDay, CART_METRICS);
+  return { before: cartSum(data, from, addDays(p.start, -1), 0), during: cartSum(data, p.start, lastDay, 0) };
 }
 
 async function listStore(env, chatId, acc) {
@@ -240,29 +282,38 @@ async function status(env, chatId, key, p, config) {
   // аналитика: 14 дней до старта + дни теста
   const yesterday = addDays(today, -1);
   const lastDay = end < yesterday ? end : yesterday;
-  const from = addDays(p.start, -BASELINE_DAYS);
+  const L = testLen(p, config);
+  const from = addDays(p.start, -Math.max(BASELINE_DAYS, L));
   const data = lastDay >= from
-    ? await analytics(env, p.account || 1, p.sku, from, lastDay, [config.metrics.impressions, config.metrics.clicks])
+    ? await analytics(env, p.account || 1, p.sku, from, lastDay,
+      [config.metrics.impressions, config.metrics.clicks, ...CART_METRICS])
     : {};
   let bImp = 0, bClk = 0;
-  for (let d = from; d < p.start && d <= lastDay; d = addDays(d, 1)) {
+  for (let d = addDays(p.start, -BASELINE_DAYS); d < p.start && d <= lastDay; d = addDays(d, 1)) {
     if (data[d]) { bImp += data[d][0]; bClk += data[d][1]; }
   }
   const base = bImp ? (bClk / bImp) * 100 : null;
   const baseLine = base === null ? "📊 CTR до теста: нет данных"
     : `📊 <b>CTR до теста: ${pct(base)}</b> (${BASELINE_DAYS} дн. до старта, показы ${num(bImp)})`;
   const vs = (ctr) => (base === null || ctr === null) ? "" : ` (${delta(ctr - base)} к «до»)`;
+  const bEnd = addDays(p.start, -1) < lastDay ? addDays(p.start, -1) : lastDay;
+  const cartB = cartSum(data, addDays(p.start, -L), bEnd, 2);
+  const cart = { before: { ...cartB, to: addDays(p.start, -1) }, during: lastDay >= p.start
+    ? cartSum(data, p.start, lastDay, 2) : null };
+  const cartText = cart.during ? cartLine(cart)
+    : `🛒 <b>В корзину из карточки до теста:</b> <b>${pct(cartB.conv)}</b> (${L} дн. до старта)`;
 
   const stats = per.map((x) => {
     let imp = 0, clk = 0, days = 0;
     for (let d = x.d1; d <= x.d2 && d <= lastDay; d = addDays(d, 1)) {
       if (data[d]) { imp += data[d][0]; clk += data[d][1]; days++; }
     }
-    return { ...x, imp, clk, days, ctr: imp ? (clk / imp) * 100 : null, done: x.d2 <= lastDay && days > 0 };
+    return { ...x, imp, clk, days, ctr: imp ? (clk / imp) * 100 : null, done: x.d2 <= lastDay && days > 0,
+      cart: cartSum(data, x.d1, x.d2 < lastDay ? x.d2 : lastDay, 2).conv };
   });
 
   if (today < p.start) {
-    return send(env, chatId, `${head}\n\n${baseLine}\n\nТест ещё не начался: старт ${when(p.start)}.`);
+    return send(env, chatId, `${head}\n\n${baseLine}\n${cartText}\n\nТест ещё не начался: старт ${when(p.start)}.`);
   }
 
   const cur = per.find((x) => x.d1 <= today && today <= x.d2);
@@ -271,19 +322,19 @@ async function status(env, chatId, key, p, config) {
     const sofar = s.imp ? `\nПока: CTR ${pct(s.ctr)}${vs(s.ctr)}, показы ${num(s.imp)} (${s.days} дн.)`
       : "\nДанных аналитики по ней пока нет.";
     await photo(env, chatId, coverUrl(cur.c),
-      `${head}\n${baseLine}\n\n<b>Сейчас стоит: ${cur.i + 1}/${n}</b> · ${esc(cur.c)}\n` +
+      `${head}\n${baseLine}\n${cartText}\n\n<b>Сейчас стоит: ${cur.i + 1}/${n}</b> · ${esc(cur.c)}\n` +
       `${when(cur.d1)} — ${when(addDays(cur.d2, 1))}${sofar}`);
   } else {
     const state = p.reported ? "Тест завершён, лучшая обложка поставлена на главное фото."
       : "Все обложки отработали, жду аналитику за последний день — итог придёт сам.";
-    await send(env, chatId, `${head}\n${baseLine}\n\n${state}`);
+    await send(env, chatId, `${head}\n${baseLine}\n${cartText}\n\n${state}`);
   }
 
   const done = stats.filter((s) => s.done && s.ctr !== null);
   if (done.length) {
     const best = done.reduce((a, b) => (b.ctr > a.ctr ? b : a));
     const table = [...done].sort((a, b) => b.ctr - a.ctr)
-      .map((s) => `${s.i + 1}. ${esc(s.c)} — CTR ${pct(s.ctr)}${vs(s.ctr)}, показы ${num(s.imp)}`).join("\n");
+      .map((s) => `${s.i + 1}. ${esc(s.c)} — CTR ${pct(s.ctr)}${vs(s.ctr)}, показы ${num(s.imp)}, в корзину ${pct(s.cart)}`).join("\n");
     await photo(env, chatId, coverUrl(best.c),
       `🏆 <b>Лучшая на сейчас: ${best.i + 1}/${n}</b> · ${esc(best.c)}\n` +
       `CTR ${pct(best.ctr)}${vs(best.ctr)}, показы ${num(best.imp)}, клики ${num(best.clk)}\n\n` +

@@ -293,7 +293,7 @@ def write_schedule(state):
 def build_report(ident, p, partial=False):
     use_account(p.get("account", 1))
     m = CONFIG["metrics"]
-    keys = [m["impressions"], m["clicks"]]
+    keys = [m["impressions"], m["clicks"], CART_TOCART, CART_VIEWS]
     today = now_msk().date()
     pers = [x for x in periods(p) if x[2] < today] if partial else periods(p)
     if not pers:
@@ -301,23 +301,38 @@ def build_report(ident, p, partial=False):
     last = min(pers[-1][3], today - timedelta(days=1))
     base_days = CONFIG.get("baseline_days", 14)
     start = date.fromisoformat(p["start"])
-    data = analytics_by_day(p["sku"], start - timedelta(days=base_days), last, keys)
+    test_len = len(periods(p)) * CONFIG["days_per_cover"]
+    data = analytics_by_day(p["sku"], start - timedelta(days=max(base_days, test_len)), last, keys)
     waited = (today - pers[-1][3]).days
     if not partial and not data.get(last, [0])[0] and waited < 5:
         raise NotReady(f"в аналитике ещё нет данных за {last:%d.%m}")
 
+    def col(d, k):
+        v = data.get(d)
+        return v[k] if v else 0.0
+
     bdays = [start - timedelta(days=k) for k in range(1, base_days + 1)]
-    b_imp = sum(data.get(d, [0, 0])[0] for d in bdays)
-    b_clk = sum(data.get(d, [0, 0])[1] for d in bdays)
+    b_imp = sum(col(d, 0) for d in bdays)
+    b_clk = sum(col(d, 1) for d in bdays)
     b_ctr = b_clk / b_imp * 100 if b_imp else None
 
-    lines, rows = [], []
+    def cart(d1, d2):
+        days = [d1 + timedelta(days=k) for k in range((d2 - d1).days + 1)]
+        tc, vw = sum(col(d, 2) for d in days), sum(col(d, 3) for d in days)
+        return {"from": d1.isoformat(), "to": d2.isoformat(), "tocart": tc, "views": vw,
+                "conv": round(tc / vw * 100, 4) if vw else None}
+
+    cart_before = cart(start - timedelta(days=test_len), start - timedelta(days=1))
+    cart_during = cart(start, last)
+
+    lines, rows, cover_cart = [], [], {}
     for i, c, d1, d2 in pers:
         days = [d1 + timedelta(days=k) for k in range((min(d2, last) - d1).days + 1)]
-        imp = sum(data.get(d, [0, 0])[0] for d in days)
-        clk = sum(data.get(d, [0, 0])[1] for d in days)
+        imp = sum(col(d, 0) for d in days)
+        clk = sum(col(d, 1) for d in days)
         ctr = clk / imp * 100 if imp else 0.0
         rows.append((c, d1, d2, imp, clk, ctr))
+        cover_cart[(c, d1)] = cart(d1, min(d2, last))["conv"]
     best = max(rows, key=lambda r: r[5])
     url = cover_url
 
@@ -338,6 +353,7 @@ def build_report(ident, p, partial=False):
                      f"({bdays[-1]:%d.%m}–{bdays[0]:%d.%m}), показы {n_imp}, клики {n_clk}\n")
     else:
         lines.append(f"CTR до теста: нет данных за {base_days} дн. до старта\n")
+    lines.append(cart_line(cart_before, cart_during) + "\n")
     lines.append("| Обложка | Период | Показы | Клики | CTR | К «до» |")
     lines.append("|---|---|--:|--:|--:|--:|")
     for c, d1, d2, imp, clk, ctr in sorted(rows, key=lambda r: -r[5]):
@@ -354,10 +370,31 @@ def build_report(ident, p, partial=False):
         "baseline": {"ctr": round(b_ctr, 4) if b_ctr is not None else None, "imp": b_imp, "clk": b_clk,
                      "days": base_days},
         "covers": [{"cover": c, "from": d1.isoformat(), "to": d2.isoformat(), "imp": imp, "clk": clk,
-                    "ctr": round(ctr, 4)} for c, d1, d2, imp, clk, ctr in rows],
+                    "ctr": round(ctr, 4), "cart": cover_cart.get((c, d1))}
+                   for c, d1, d2, imp, clk, ctr in rows],
+        "cart": {"before": cart_before, "during": cart_during},
         "winner": winner,
     }
     return "\n".join(lines) + "\n", winner, result
+
+
+CART_TOCART, CART_VIEWS = "hits_tocart_pdp", "session_view_pdp"
+
+
+def _fmt_pct(x):
+    return "—" if x is None else f"{x:.2f}%"
+
+
+def cart_line(before, during):
+    """Строка про конверсию из карточки в корзину: до теста и за время теста."""
+    d1, d2 = date.fromisoformat(before["from"]), date.fromisoformat(before["to"])
+    t1, t2 = date.fromisoformat(during["from"]), date.fromisoformat(during["to"])
+    s = (f"🛒 **Конверсия из карточки в корзину:** до теста {_fmt_pct(before['conv'])} "
+         f"({(d2 - d1).days + 1} дн., {d1:%d.%m}–{d2:%d.%m}) → за тест {_fmt_pct(during['conv'])} "
+         f"({(t2 - t1).days + 1} дн., {t1:%d.%m}–{t2:%d.%m})")
+    if before["conv"] is not None and during["conv"] is not None:
+        s += f", {during['conv'] - before['conv']:+.2f} п.п.".replace("-", "−")
+    return s
 
 
 def md_to_tg(md):
@@ -683,6 +720,27 @@ def cmd_backfill():
     return 0
 
 
+def cmd_cartfill():
+    """Дописать конверсию в корзину в результаты уже завершённых тестов (архив)."""
+    state = load_state()
+    for ident, p in state.items():
+        if not p.get("reported") or not p.get("result"):
+            continue
+        use_account(p.get("account", 1))
+        try:
+            _, _, result = build_report(ident, p)
+        except (OzonError, NotReady) as e:
+            print(f"{ident}: не удалось — {e}")
+            continue
+        p["result"]["cart"] = result["cart"]
+        by = {(c["cover"], c["from"]): c.get("cart") for c in result["covers"]}
+        for c in p["result"].get("covers", []):
+            c["cart"] = by.get((c["cover"], c["from"]))
+        print(f"{ident}: " + cart_line(result["cart"]["before"], result["cart"]["during"]))
+    save_state(state)
+    return 0
+
+
 def cmd_tgtest():
     if not os.environ.get("TG_BOT_TOKEN") or not os.environ.get("TG_CHAT_ID"):
         raise OzonError("в GitHub не заданы секреты TG_BOT_TOKEN и TG_CHAT_ID")
@@ -692,7 +750,7 @@ def cmd_tgtest():
 
 
 def main(argv):
-    cmds = {"probe": lambda a: cmd_probe(*a[:2]), "tgtest": lambda a: cmd_tgtest(), "backfill": lambda a: cmd_backfill(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
+    cmds = {"probe": lambda a: cmd_probe(*a[:2]), "tgtest": lambda a: cmd_tgtest(), "cartfill": lambda a: cmd_cartfill(), "backfill": lambda a: cmd_backfill(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
             "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "search": lambda a: cmd_search(" ".join(a)), "report": lambda a: cmd_report(a[0]),
             "restore": lambda a: cmd_restore(a[0])}
     if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics", "search") and len(argv) < 2):
