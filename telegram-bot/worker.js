@@ -171,7 +171,8 @@ async function archiveItem(env, chatId, key, p, config) {
   const rows = covers.map((c) =>
     `${c.cover === w.cover ? "🏆" : "▫️"} <b>${esc(c.cover)}</b> — CTR ${pct(c.ctr)}${vs(c.ctr)}\n` +
     `      показы ${num(c.imp)}, клики ${num(c.clk)}` +
-    (c.cart !== undefined && c.cart !== null ? `, в корзину ${pct(c.cart)}` : "") + `, ${dm(c.from)}–${dm(c.to)}`);
+    (c.cart !== undefined && c.cart !== null ? `, в корзину ${pct(c.cart)}` : "") +
+    (c.cr1 !== undefined && c.cr1 !== null ? `, CR1 ${pct(c.cr1)}` : "") + `, ${dm(c.from)}–${dm(c.to)}`);
   return send(env, chatId, `${baseLine}\n${cartLine(cart)}\n\n${rows.join("\n")}`);
 }
 
@@ -188,7 +189,7 @@ async function computeResult(env, p, config) {
   };
   const b = sum(addDays(p.start, -BASELINE_DAYS), addDays(p.start, -1));
   const covers = per.map((x) => ({ cover: x.c, from: x.d1, to: x.d2, ...sum(x.d1, x.d2),
-    cart: cartSum(data, x.d1, x.d2, ix).conv }));
+    cart: cartSum(data, x.d1, x.d2, ix).conv, cr1: cartSum(data, x.d1, x.d2, ix).cr1 }));
   const cart = { before: cartSum(data, addDays(p.start, -L), addDays(p.start, -1), ix), during: cartSum(data, p.start, to, ix) };
   return { baseline: { ...b, ctr: b.imp ? b.ctr : null }, covers, cart,
     winner: covers.reduce((a, c) => (c.ctr > a.ctr ? c : a)).cover };
@@ -202,13 +203,17 @@ function testLen(p, config) {
 // метрики CTR + корзины без повторов (Ozon не принимает одну метрику дважды); ix — где в данных корзина
 function withCart(config) {
   const ms = [...new Set([config.metrics.impressions, config.metrics.clicks, ...CART_METRICS])];
-  return { ms, ix: [ms.indexOf(CART_METRICS[0]), ms.indexOf(CART_METRICS[1])] };
+  return { ms, ix: [ms.indexOf(CART_METRICS[0]), ms.indexOf(CART_METRICS[1]), ms.indexOf(config.metrics.impressions)] };
 }
 
 function cartSum(data, a, b, ix) {
-  let tocart = 0, views = 0;
-  for (let d = a; d <= b; d = addDays(d, 1)) if (data[d]) { tocart += data[d][ix[0]]; views += data[d][ix[1]]; }
-  return { from: a, to: b, tocart, views, conv: views ? (tocart / views) * 100 : null };
+  let tocart = 0, views = 0, search = 0;
+  for (let d = a; d <= b; d = addDays(d, 1)) {
+    if (data[d]) { tocart += data[d][ix[0]]; views += data[d][ix[1]]; search += data[d][ix[2]]; }
+  }
+  // CR1 = CTR × конверсия в корзину = добавления в корзину из карточки / показы в поиске и каталоге
+  return { from: a, to: b, tocart, views, search, conv: views ? (tocart / views) * 100 : null,
+    cr1: search ? (tocart / search) * 100 : null };
 }
 
 function days(a, b) {
@@ -221,14 +226,18 @@ function cartLine(c) {
   let s = `🛒 <b>В корзину из карточки (API):</b> до теста <b>${pct(b.conv)}</b> (${days(b.from, b.to)} дн., ` +
     `${dm(b.from)}–${dm(b.to)}) → за тест <b>${pct(t.conv)}</b> (${days(t.from, t.to)} дн., ${dm(t.from)}–${dm(t.to)})`;
   if (b.conv !== null && t.conv !== null) s += `, ${delta(t.conv - b.conv)}`;
+  const b1 = b.cr1 ?? null, t1 = t.cr1 ?? null;
+  s += `\n🎯 <b>CR1 (CTR × в корзину):</b> до теста <b>${pct(b1)}</b> → за тест <b>${pct(t1)}</b>`;
+  if (b1 !== null && t1 !== null) s += `, ${delta(t1 - b1)}`;
   return s + "\n<i>Цифры API Ozon отличаются от кабинетных — смотрим на разницу «до» и «после».</i>";
 }
 
 async function cartLive(env, p, config, lastDay) {
   const L = testLen(p, config);
   const from = addDays(p.start, -L);
-  const data = await analytics(env, p.account || 1, p.sku, from, lastDay, CART_METRICS);
-  return { before: cartSum(data, from, addDays(p.start, -1), [0, 1]), during: cartSum(data, p.start, lastDay, [0, 1]) };
+  const { ms, ix } = withCart(config);
+  const data = await analytics(env, p.account || 1, p.sku, from, lastDay, ms);
+  return { before: cartSum(data, from, addDays(p.start, -1), ix), during: cartSum(data, p.start, lastDay, ix) };
 }
 
 async function listStore(env, chatId, acc) {
@@ -307,7 +316,7 @@ async function status(env, chatId, key, p, config) {
   const cart = { before: { ...cartB, to: addDays(p.start, -1) }, during: lastDay >= p.start
     ? cartSum(data, p.start, lastDay, ix) : null };
   const cartText = cart.during ? cartLine(cart)
-    : `🛒 <b>В корзину из карточки до теста:</b> <b>${pct(cartB.conv)}</b> (${L} дн. до старта)`;
+    : `🛒 <b>В корзину из карточки до теста:</b> <b>${pct(cartB.conv)}</b>, 🎯 CR1 <b>${pct(cartB.cr1)}</b> (${L} дн. до старта)`;
 
   const stats = per.map((x) => {
     let imp = 0, clk = 0, days = 0;
@@ -315,7 +324,8 @@ async function status(env, chatId, key, p, config) {
       if (data[d]) { imp += data[d][0]; clk += data[d][1]; days++; }
     }
     return { ...x, imp, clk, days, ctr: imp ? (clk / imp) * 100 : null, done: x.d2 <= lastDay && days > 0,
-      cart: cartSum(data, x.d1, x.d2 < lastDay ? x.d2 : lastDay, ix).conv };
+      cart: cartSum(data, x.d1, x.d2 < lastDay ? x.d2 : lastDay, ix).conv,
+      cr1: cartSum(data, x.d1, x.d2 < lastDay ? x.d2 : lastDay, ix).cr1 };
   });
 
   if (today < p.start) {
@@ -340,7 +350,7 @@ async function status(env, chatId, key, p, config) {
   if (done.length) {
     const best = done.reduce((a, b) => (b.ctr > a.ctr ? b : a));
     const table = [...done].sort((a, b) => b.ctr - a.ctr)
-      .map((s) => `${s.i + 1}. ${esc(s.c)} — CTR ${pct(s.ctr)}${vs(s.ctr)}, показы ${num(s.imp)}, в корзину ${pct(s.cart)}`).join("\n");
+      .map((s) => `${s.i + 1}. ${esc(s.c)} — CTR ${pct(s.ctr)}${vs(s.ctr)}, показы ${num(s.imp)}, в корзину ${pct(s.cart)}, CR1 ${pct(s.cr1)}`).join("\n");
     await photo(env, chatId, coverUrl(best.c),
       `🏆 <b>Лучшая на сейчас: ${best.i + 1}/${n}</b> · ${esc(best.c)}\n` +
       `CTR ${pct(best.ctr)}${vs(best.ctr)}, показы ${num(best.imp)}, клики ${num(best.clk)}\n\n` +

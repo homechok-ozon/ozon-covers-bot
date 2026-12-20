@@ -320,8 +320,11 @@ def build_report(ident, p, partial=False):
     def cart(d1, d2):
         days = [d1 + timedelta(days=k) for k in range((d2 - d1).days + 1)]
         tc, vw = sum(col(d, i_tc) for d in days), sum(col(d, i_vw) for d in days)
-        return {"from": d1.isoformat(), "to": d2.isoformat(), "tocart": tc, "views": vw,
-                "conv": round(tc / vw * 100, 4) if vw else None}
+        sv = sum(col(d, 0) for d in days)
+        # CR1 = CTR × конверсия в корзину = добавления в корзину из карточки / показы в поиске и каталоге
+        return {"from": d1.isoformat(), "to": d2.isoformat(), "tocart": tc, "views": vw, "search": sv,
+                "conv": round(tc / vw * 100, 4) if vw else None,
+                "cr1": round(tc / sv * 100, 4) if sv else None}
 
     cart_before = cart(start - timedelta(days=test_len), start - timedelta(days=1))
     cart_during = cart(start, last)
@@ -333,7 +336,7 @@ def build_report(ident, p, partial=False):
         clk = sum(col(d, 1) for d in days)
         ctr = clk / imp * 100 if imp else 0.0
         rows.append((c, d1, d2, imp, clk, ctr))
-        cover_cart[(c, d1)] = cart(d1, min(d2, last))["conv"]
+        cover_cart[(c, d1)] = cart(d1, min(d2, last))
     best = max(rows, key=lambda r: r[5])
     url = cover_url
 
@@ -354,7 +357,10 @@ def build_report(ident, p, partial=False):
                      f"({bdays[-1]:%d.%m}–{bdays[0]:%d.%m}), показы {n_imp}, клики {n_clk}\n")
     else:
         lines.append(f"CTR до теста: нет данных за {base_days} дн. до старта\n")
-    lines.append(cart_line(cart_before, cart_during) + "\n")
+    lines.append(cart_line(cart_before, cart_during))
+    lines.append(cr1_line(cart_before, cart_during))
+    lines.append("CR1 по обложкам: " + ", ".join(
+        f"{c} {_fmt_pct(cover_cart[(c, d1)]['cr1'])}" for c, d1, d2, *_ in rows) + "\n")
     lines.append("| Обложка | Период | Показы | Клики | CTR | К «до» |")
     lines.append("|---|---|--:|--:|--:|--:|")
     for c, d1, d2, imp, clk, ctr in sorted(rows, key=lambda r: -r[5]):
@@ -373,7 +379,7 @@ def build_report(ident, p, partial=False):
         "baseline": {"ctr": round(b_ctr, 4) if b_ctr is not None else None, "imp": b_imp, "clk": b_clk,
                      "days": base_days},
         "covers": [{"cover": c, "from": d1.isoformat(), "to": d2.isoformat(), "imp": imp, "clk": clk,
-                    "ctr": round(ctr, 4), "cart": cover_cart.get((c, d1))}
+                    "ctr": round(ctr, 4), "cart": cover_cart[(c, d1)]["conv"], "cr1": cover_cart[(c, d1)]["cr1"]}
                    for c, d1, d2, imp, clk, ctr in rows],
         "cart": {"before": cart_before, "during": cart_during},
         "winner": winner,
@@ -397,6 +403,14 @@ def cart_line(before, during):
          f"({(t2 - t1).days + 1} дн., {t1:%d.%m}–{t2:%d.%m})")
     if before["conv"] is not None and during["conv"] is not None:
         s += f", {during['conv'] - before['conv']:+.2f} п.п.".replace("-", "−")
+    return s
+
+
+def cr1_line(before, during):
+    """CR1 = CTR × конверсия в корзину: эффективность обложки и карточки вместе."""
+    s = (f"🎯 **CR1 (CTR × в корзину):** до теста {_fmt_pct(before.get('cr1'))} → за тест {_fmt_pct(during.get('cr1'))}")
+    if before.get("cr1") is not None and during.get("cr1") is not None:
+        s += f", {during['cr1'] - before['cr1']:+.2f} п.п.".replace("-", "−")
     return s
 
 
@@ -754,9 +768,12 @@ def cmd_cartfill():
             continue
         p["result"]["cart"] = result["cart"]
         by = {(c["cover"], c["from"]): c.get("cart") for c in result["covers"]}
+        by1 = {(c["cover"], c["from"]): c.get("cr1") for c in result["covers"]}
         for c in p["result"].get("covers", []):
             c["cart"] = by.get((c["cover"], c["from"]))
+            c["cr1"] = by1.get((c["cover"], c["from"]))
         print(f"{ident}: " + cart_line(result["cart"]["before"], result["cart"]["during"]))
+        print(f"{ident}: " + cr1_line(result["cart"]["before"], result["cart"]["during"]))
     save_state(state)
     return 0
 
