@@ -293,7 +293,8 @@ def write_schedule(state):
 def build_report(ident, p, partial=False):
     use_account(p.get("account", 1))
     m = CONFIG["metrics"]
-    keys = [m["impressions"], m["clicks"], CART_TOCART, CART_VIEWS]
+    keys = list(dict.fromkeys([m["impressions"], m["clicks"], CART_TOCART, CART_VIEWS]))
+    i_tc, i_vw = keys.index(CART_TOCART), keys.index(CART_VIEWS)
     today = now_msk().date()
     pers = [x for x in periods(p) if x[2] < today] if partial else periods(p)
     if not pers:
@@ -318,7 +319,7 @@ def build_report(ident, p, partial=False):
 
     def cart(d1, d2):
         days = [d1 + timedelta(days=k) for k in range((d2 - d1).days + 1)]
-        tc, vw = sum(col(d, 2) for d in days), sum(col(d, 3) for d in days)
+        tc, vw = sum(col(d, i_tc) for d in days), sum(col(d, i_vw) for d in days)
         return {"from": d1.isoformat(), "to": d2.isoformat(), "tocart": tc, "views": vw,
                 "conv": round(tc / vw * 100, 4) if vw else None}
 
