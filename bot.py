@@ -652,6 +652,23 @@ def cmd_probe(ident, metrics="session_view_pdp,hits_tocart_pdp,conv_tocart_pdp")
     return 0
 
 
+def cmd_probeperiod(ident, d_from, d_to, metrics):
+    """Метрики за весь период одной цифрой (dimension sku) — как в кабинете за выбранные даты."""
+    prod = find_product(ident)
+    ms = metrics.split(",")
+    for m in ms:
+        try:
+            res = call("/v1/analytics/data", {"date_from": d_from, "date_to": d_to, "metrics": [m],
+                                              "dimension": ["sku"],
+                                              "filters": [{"key": "sku", "op": "EQ", "value": str(prod["sku"])}],
+                                              "limit": 10, "offset": 0}, retries=2)
+            rows = res.get("result", {}).get("data", [])
+            print(m, [r.get("metrics") for r in rows])
+        except OzonError as e:
+            print(m, "ОШИБКА", str(e)[:150])
+    return 0
+
+
 def cmd_search(text):
     """Товары всех кабинетов, в названии или артикуле которых есть text."""
     for n in accounts():
@@ -751,7 +768,7 @@ def cmd_tgtest():
 
 
 def main(argv):
-    cmds = {"probe": lambda a: cmd_probe(*a[:2]), "tgtest": lambda a: cmd_tgtest(), "cartfill": lambda a: cmd_cartfill(), "backfill": lambda a: cmd_backfill(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
+    cmds = {"probe": lambda a: cmd_probe(*a[:2]), "probeperiod": lambda a: cmd_probeperiod(*a[:4]), "tgtest": lambda a: cmd_tgtest(), "cartfill": lambda a: cmd_cartfill(), "backfill": lambda a: cmd_backfill(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
             "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "search": lambda a: cmd_search(" ".join(a)), "report": lambda a: cmd_report(a[0]),
             "restore": lambda a: cmd_restore(a[0])}
     if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics", "search") and len(argv) < 2):
