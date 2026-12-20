@@ -599,6 +599,21 @@ def cmd_metrics(ident):
     return 0
 
 
+def cmd_probe(ident, metrics="session_view_pdp,hits_tocart_pdp,conv_tocart_pdp"):
+    """Сырые метрики аналитики по дням за 7 дней (для сверки с кабинетом)."""
+    prod = find_product(ident)
+    if not prod:
+        raise OzonError("товар не найден")
+    ms = metrics.split(",")
+    today = now_msk().date()
+    data = analytics_by_day(prod["sku"], today - timedelta(days=7), today - timedelta(days=1), ms)
+    print(f"{prod['offer_id']} (SKU {prod['sku']})")
+    print("день   " + "  ".join(ms))
+    for d in sorted(data):
+        print(f"{d:%d.%m}  " + "  ".join(f"{v:g}" for v in data[d]))
+    return 0
+
+
 def cmd_search(text):
     """Товары всех кабинетов, в названии или артикуле которых есть text."""
     for n in accounts():
@@ -677,7 +692,7 @@ def cmd_tgtest():
 
 
 def main(argv):
-    cmds = {"tgtest": lambda a: cmd_tgtest(), "backfill": lambda a: cmd_backfill(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
+    cmds = {"probe": lambda a: cmd_probe(*a[:2]), "tgtest": lambda a: cmd_tgtest(), "backfill": lambda a: cmd_backfill(), "run": lambda a: cmd_run("--dry-run" in a), "check": lambda a: cmd_check(),
             "show": lambda a: cmd_show(a[0]), "metrics": lambda a: cmd_metrics(a[0]), "search": lambda a: cmd_search(" ".join(a)), "report": lambda a: cmd_report(a[0]),
             "restore": lambda a: cmd_restore(a[0])}
     if not argv or argv[0] not in cmds or (argv[0] in ("show", "report", "restore", "metrics", "search") and len(argv) < 2):
