@@ -363,7 +363,7 @@ def build_report(ident, p, partial=False):
                       f"{ctr:.2f}% |").replace(",", " ") + f" {delta(ctr)} |")
     lines.append(f"\nПоказы — «{m['impressions_title']}», клики — «{m['clicks_title']}», "
                  f"за период, пока стояла обложка.")
-    lines.append("Все цифры — по данным API Ozon: они ниже кабинетных, сравнивать стоит разницу «до» и «после», "
+    lines.append("Все цифры — по данным API Ozon: они отличаются от кабинетных (CTR ниже, конверсия в корзину выше), сравнивать стоит разницу «до» и «после», "
                  "а не проценты с кабинетом.")
     has_data = any(r[3] for r in rows)
     if not has_data:
