@@ -770,7 +770,82 @@
       "color": "https://ir.ozone.ru/s3/multimedia-1-2/7192842626.jpg"
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 9.3778,
+        "imp": 23065.0,
+        "clk": 2163.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-15",
+          "to": "2026-12-16",
+          "imp": 3634.0,
+          "clk": 264.0,
+          "ctr": 7.2647,
+          "cart": 16.2879,
+          "cr1": 1.1833
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "imp": 2929.0,
+          "clk": 225.0,
+          "ctr": 7.6818,
+          "cart": 16.0,
+          "cr1": 1.2291
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-19",
+          "to": "2026-12-20",
+          "imp": 3911.0,
+          "clk": 242.0,
+          "ctr": 6.1877,
+          "cart": 14.0496,
+          "cr1": 0.8693
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-21",
+          "to": "2026-12-22",
+          "imp": 4008.0,
+          "clk": 237.0,
+          "ctr": 5.9132,
+          "cart": 13.5021,
+          "cr1": 0.7984
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-12-07",
+          "to": "2026-12-14",
+          "tocart": 188.0,
+          "views": 1208.0,
+          "search": 12337.0,
+          "conv": 15.5629,
+          "cr1": 1.5239
+        },
+        "during": {
+          "from": "2026-12-15",
+          "to": "2026-12-22",
+          "tocart": 145.0,
+          "views": 968.0,
+          "search": 14482.0,
+          "conv": 14.9793,
+          "cr1": 1.0012
+        }
+      },
+      "winner": "02.png",
+      "set_winner": true,
+      "reported_at": "2026-12-23"
+    }
   },
   "6215798467": {
     "offer_id": "sockVS_black_16",
@@ -799,7 +874,82 @@
       "color": "https://ir.ozone.ru/s3/multimedia-1-q/7192843334.jpg"
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 9.5811,
+        "imp": 19361.0,
+        "clk": 1855.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-15",
+          "to": "2026-12-16",
+          "imp": 3098.0,
+          "clk": 192.0,
+          "ctr": 6.1975,
+          "cart": 11.9792,
+          "cr1": 0.7424
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "imp": 2500.0,
+          "clk": 151.0,
+          "ctr": 6.04,
+          "cart": 8.6093,
+          "cr1": 0.52
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-19",
+          "to": "2026-12-20",
+          "imp": 2817.0,
+          "clk": 165.0,
+          "ctr": 5.8573,
+          "cart": 16.9697,
+          "cr1": 0.994
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-21",
+          "to": "2026-12-22",
+          "imp": 2774.0,
+          "clk": 179.0,
+          "ctr": 6.4528,
+          "cart": 13.9665,
+          "cr1": 0.9012
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-12-07",
+          "to": "2026-12-14",
+          "tocart": 159.0,
+          "views": 952.0,
+          "search": 10401.0,
+          "conv": 16.7017,
+          "cr1": 1.5287
+        },
+        "during": {
+          "from": "2026-12-15",
+          "to": "2026-12-22",
+          "tocart": 89.0,
+          "views": 687.0,
+          "search": 11189.0,
+          "conv": 12.9549,
+          "cr1": 0.7954
+        }
+      },
+      "winner": "04.png",
+      "set_winner": true,
+      "reported_at": "2026-12-23"
+    }
   },
   "4812562318": {
     "offer_id": "kece2_black/white_pcs",
@@ -848,7 +998,7 @@
       "05.png"
     ],
     "start": "2026-12-17",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-c/21488345832.jpg",
       "gallery": [
@@ -878,7 +1028,7 @@
       "07.png"
     ],
     "start": "2026-12-17",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-m/22229411458.jpg",
       "gallery": [
@@ -911,7 +1061,7 @@
       "06.png"
     ],
     "start": "2026-12-17",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-i/21679722558.jpg",
       "gallery": [
@@ -940,7 +1090,7 @@
       "05.png"
     ],
     "start": "2026-12-17",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-m/21333834706.jpg",
       "gallery": [
@@ -970,7 +1120,7 @@
       "06.png"
     ],
     "start": "2026-12-17",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-t/21689789897.jpg",
       "gallery": [
@@ -1032,7 +1182,18 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir-20.ozone.ru/s3/multimedia-1-i/22578262254.jpg",
+      "gallery": [
+        "https://ir-20.ozone.ru/s3/multimedia-1-t/22578262553.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-o/22578264960.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-b/22578268007.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-d/22578263041.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-k/22578270896.jpg"
+      ],
+      "color": "https://ir-20.ozone.ru/s3/multimedia-1-h/8561756321.jpg"
+    }
   },
   "1544676374": {
     "offer_id": "SetttsA_black_38",
@@ -1050,7 +1211,19 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir-20.ozone.ru/s3/multimedia-1-7/22420035907.jpg",
+      "gallery": [
+        "https://ir-20.ozone.ru/s3/multimedia-1-7/22420038535.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-u/22420036362.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-9/22420035981.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-g/22420036600.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-v/22420039567.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-w/21416941184.jpg"
+      ],
+      "color": "https://ir-20.ozone.ru/s3/multimedia-1-h/8561767481.jpg"
+    }
   },
   "1774554874": {
     "offer_id": "SetttsB_gray_50",
@@ -1068,7 +1241,18 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir-20.ozone.ru/s3/multimedia-1-g/22578341308.jpg",
+      "gallery": [
+        "https://ir-20.ozone.ru/s3/multimedia-1-t/22578262553.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-o/22578264960.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-b/22578268007.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-n/22578344195.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-k/22578270896.jpg"
+      ],
+      "color": "https://ir-20.ozone.ru/s3/multimedia-1-8/8561762612.jpg"
+    }
   },
   "1674328099": {
     "offer_id": "SetttsB_black_50",
@@ -1086,7 +1270,19 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir-20.ozone.ru/s3/multimedia-1-2/22420161146.jpg",
+      "gallery": [
+        "https://ir-20.ozone.ru/s3/multimedia-1-7/22420038535.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-u/22420036362.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-9/22420035981.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-p/22420162249.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-v/22420039567.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-w/21416941184.jpg"
+      ],
+      "color": "https://ir-20.ozone.ru/s3/multimedia-1-o/8561766192.jpg"
+    }
   },
   "1674676266": {
     "offer_id": "SetttsB_beige_50",
@@ -1104,6 +1300,18 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": null
+    "applied": 0,
+    "original": {
+      "primary": "https://ir-20.ozone.ru/s3/multimedia-1-p/22420095901.jpg",
+      "gallery": [
+        "https://ir-20.ozone.ru/s3/multimedia-1-f/22419921867.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-q/22419922058.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-j/22419918847.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-u/22420095762.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-o/22419918636.jpg",
+        "https://ir-20.ozone.ru/s3/multimedia-1-w/21416941184.jpg"
+      ],
+      "color": "https://ir-20.ozone.ru/s3/multimedia-1-1/8561763361.jpg"
+    }
   }
 }
