@@ -1015,5 +1015,23 @@
       ],
       "color": "https://ir.ozone.ru/s3/multimedia-1-z/8561758535.jpg"
     }
+  },
+  "1576113779": {
+    "offer_id": "SetttsA_gray_38",
+    "sku": 1576113779,
+    "product_id": 1054027845,
+    "name": "STICKERMAN Накладки на ножки стула / мебели, наклейки на ножки стула, 38 мм, 16 шт",
+    "account": 2,
+    "store": "HOMECHOK",
+    "covers": [
+      "01.png",
+      "02.png",
+      "03.png",
+      "04.png",
+      "05.png",
+      "06.png"
+    ],
+    "start": "2026-12-23",
+    "applied": null
   }
 }
