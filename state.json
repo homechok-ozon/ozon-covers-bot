@@ -1069,5 +1069,23 @@
     ],
     "start": "2026-12-23",
     "applied": null
+  },
+  "1674328099": {
+    "offer_id": "SetttsB_black_50",
+    "sku": 1674328099,
+    "product_id": 1163729326,
+    "name": "STICKERMAN Накладки на ножки стула / мебели, наклейки на ножки стула, 50 мм, 12 шт",
+    "account": 2,
+    "store": "HOMECHOK",
+    "covers": [
+      "01.png",
+      "02.png",
+      "03.png",
+      "04.png",
+      "05.png",
+      "06.png"
+    ],
+    "start": "2026-12-23",
+    "applied": null
   }
 }
