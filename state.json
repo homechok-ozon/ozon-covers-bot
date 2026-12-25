@@ -637,7 +637,112 @@
       "color": null
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 15.6171,
+        "imp": 23263.0,
+        "clk": 3633.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-12",
+          "to": "2026-12-13",
+          "imp": 5012.0,
+          "clk": 690.0,
+          "ctr": 13.767,
+          "cart": 25.3623,
+          "cr1": 3.4916
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-14",
+          "to": "2026-12-15",
+          "imp": 4298.0,
+          "clk": 522.0,
+          "ctr": 12.1452,
+          "cart": 25.6705,
+          "cr1": 3.1177
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-16",
+          "to": "2026-12-17",
+          "imp": 3703.0,
+          "clk": 489.0,
+          "ctr": 13.2055,
+          "cart": 19.8364,
+          "cr1": 2.6195
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-18",
+          "to": "2026-12-19",
+          "imp": 3281.0,
+          "clk": 595.0,
+          "ctr": 18.1347,
+          "cart": 19.3277,
+          "cr1": 3.505
+        },
+        {
+          "cover": "05.png",
+          "from": "2026-12-20",
+          "to": "2026-12-21",
+          "imp": 1650.0,
+          "clk": 488.0,
+          "ctr": 29.5758,
+          "cart": 20.9016,
+          "cr1": 6.1818
+        },
+        {
+          "cover": "06.png",
+          "from": "2026-12-22",
+          "to": "2026-12-23",
+          "imp": 1380.0,
+          "clk": 471.0,
+          "ctr": 34.1304,
+          "cart": 21.2314,
+          "cr1": 7.2464
+        },
+        {
+          "cover": "07.png",
+          "from": "2026-12-24",
+          "to": "2026-12-25",
+          "imp": 1218.0,
+          "clk": 384.0,
+          "ctr": 31.5271,
+          "cart": 19.2708,
+          "cr1": 6.0755
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-11-28",
+          "to": "2026-12-11",
+          "tocart": 980.0,
+          "views": 3633.0,
+          "search": 23263.0,
+          "conv": 26.975,
+          "cr1": 4.2127
+        },
+        "during": {
+          "from": "2026-12-12",
+          "to": "2026-12-25",
+          "tocart": 797.0,
+          "views": 3639.0,
+          "search": 20542.0,
+          "conv": 21.9016,
+          "cr1": 3.8799
+        }
+      },
+      "winner": "06.png",
+      "set_winner": true,
+      "reported_at": "2026-12-26"
+    }
   },
   "6212242246": {
     "offer_id": "SetttsAVS_beige_38",
@@ -966,7 +1071,7 @@
       "07.jpg"
     ],
     "start": "2026-12-16",
-    "applied": 4,
+    "applied": 5,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-v/22162196335.jpg",
       "gallery": [
@@ -1152,7 +1257,7 @@
       "06.png"
     ],
     "start": "2026-12-18",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-s/22419917920.jpg",
       "gallery": [
