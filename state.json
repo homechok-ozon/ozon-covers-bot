@@ -1116,7 +1116,92 @@
       "color": "https://ir.ozone.ru/s3/multimedia-1-6/21689207862.jpg"
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 6.4364,
+        "imp": 24035.0,
+        "clk": 1547.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "imp": 2874.0,
+          "clk": 128.0,
+          "ctr": 4.4537,
+          "cart": 25.7812,
+          "cr1": 1.1482
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-19",
+          "to": "2026-12-20",
+          "imp": 3670.0,
+          "clk": 172.0,
+          "ctr": 4.6866,
+          "cart": 25.5814,
+          "cr1": 1.1989
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-21",
+          "to": "2026-12-22",
+          "imp": 4747.0,
+          "clk": 202.0,
+          "ctr": 4.2553,
+          "cart": 24.2574,
+          "cr1": 1.0322
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-23",
+          "to": "2026-12-24",
+          "imp": 3256.0,
+          "clk": 188.0,
+          "ctr": 5.774,
+          "cart": 18.617,
+          "cr1": 1.0749
+        },
+        {
+          "cover": "05.png",
+          "from": "2026-12-25",
+          "to": "2026-12-26",
+          "imp": 2679.0,
+          "clk": 188.0,
+          "ctr": 7.0175,
+          "cart": 26.0638,
+          "cr1": 1.829
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-12-07",
+          "to": "2026-12-16",
+          "tocart": 238.0,
+          "views": 1017.0,
+          "search": 16402.0,
+          "conv": 23.4022,
+          "cr1": 1.451
+        },
+        "during": {
+          "from": "2026-12-17",
+          "to": "2026-12-26",
+          "tocart": 210.0,
+          "views": 878.0,
+          "search": 17226.0,
+          "conv": 23.918,
+          "cr1": 1.2191
+        }
+      },
+      "winner": "05.png",
+      "set_winner": true,
+      "reported_at": "2026-12-27"
+    }
   },
   "4637043222": {
     "offer_id": "Kece2_pink/white_pcs",
@@ -1133,7 +1218,7 @@
       "07.png"
     ],
     "start": "2026-12-17",
-    "applied": 4,
+    "applied": 5,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-m/22229411458.jpg",
       "gallery": [
@@ -1166,7 +1251,7 @@
       "06.png"
     ],
     "start": "2026-12-17",
-    "applied": 4,
+    "applied": 5,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-i/21679722558.jpg",
       "gallery": [
@@ -1209,7 +1294,92 @@
       "color": null
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 6.9924,
+        "imp": 20608.0,
+        "clk": 1441.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "imp": 1675.0,
+          "clk": 107.0,
+          "ctr": 6.3881,
+          "cart": 18.6916,
+          "cr1": 1.194
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-19",
+          "to": "2026-12-20",
+          "imp": 1736.0,
+          "clk": 149.0,
+          "ctr": 8.5829,
+          "cart": 14.094,
+          "cr1": 1.2097
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-21",
+          "to": "2026-12-22",
+          "imp": 2508.0,
+          "clk": 152.0,
+          "ctr": 6.0606,
+          "cart": 9.2105,
+          "cr1": 0.5582
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-23",
+          "to": "2026-12-24",
+          "imp": 1603.0,
+          "clk": 154.0,
+          "ctr": 9.607,
+          "cart": 14.9351,
+          "cr1": 1.4348
+        },
+        {
+          "cover": "05.png",
+          "from": "2026-12-25",
+          "to": "2026-12-26",
+          "imp": 2235.0,
+          "clk": 140.0,
+          "ctr": 6.264,
+          "cart": 17.8571,
+          "cr1": 1.1186
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-12-07",
+          "to": "2026-12-16",
+          "tocart": 185.0,
+          "views": 1007.0,
+          "search": 12995.0,
+          "conv": 18.3714,
+          "cr1": 1.4236
+        },
+        "during": {
+          "from": "2026-12-17",
+          "to": "2026-12-26",
+          "tocart": 103.0,
+          "views": 702.0,
+          "search": 9757.0,
+          "conv": 14.6724,
+          "cr1": 1.0557
+        }
+      },
+      "winner": "04.png",
+      "set_winner": true,
+      "reported_at": "2026-12-27"
+    }
   },
   "6212603399": {
     "offer_id": "rolVS_black_3",
@@ -1225,7 +1395,7 @@
       "06.png"
     ],
     "start": "2026-12-17",
-    "applied": 4,
+    "applied": 5,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-t/21689789897.jpg",
       "gallery": [
@@ -1287,7 +1457,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-i/22578262254.jpg",
       "gallery": [
@@ -1316,7 +1486,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-7/22420035907.jpg",
       "gallery": [
@@ -1346,7 +1516,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-g/22578341308.jpg",
       "gallery": [
@@ -1375,7 +1545,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-2/22420161146.jpg",
       "gallery": [
@@ -1405,7 +1575,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 1,
+    "applied": 2,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-p/22420095901.jpg",
       "gallery": [
