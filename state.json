@@ -1218,7 +1218,7 @@
       "07.png"
     ],
     "start": "2026-12-17",
-    "applied": 5,
+    "applied": 6,
     "original": {
       "primary": "https://ir.ozone.ru/s3/multimedia-1-m/22229411458.jpg",
       "gallery": [
@@ -1265,7 +1265,102 @@
       "color": "https://ir.ozone.ru/s3/multimedia-1-m/15380258170.jpg"
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 7.646,
+        "imp": 23934.0,
+        "clk": 1830.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "imp": 405.0,
+          "clk": 64.0,
+          "ctr": 15.8025,
+          "cart": 31.25,
+          "cr1": 4.9383
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-19",
+          "to": "2026-12-20",
+          "imp": 2100.0,
+          "clk": 129.0,
+          "ctr": 6.1429,
+          "cart": 19.3798,
+          "cr1": 1.1905
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-21",
+          "to": "2026-12-22",
+          "imp": 740.0,
+          "clk": 102.0,
+          "ctr": 13.7838,
+          "cart": 21.5686,
+          "cr1": 2.973
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-23",
+          "to": "2026-12-24",
+          "imp": 1903.0,
+          "clk": 144.0,
+          "ctr": 7.567,
+          "cart": 19.4444,
+          "cr1": 1.4714
+        },
+        {
+          "cover": "05.png",
+          "from": "2026-12-25",
+          "to": "2026-12-26",
+          "imp": 390.0,
+          "clk": 146.0,
+          "ctr": 37.4359,
+          "cart": 19.1781,
+          "cr1": 7.1795
+        },
+        {
+          "cover": "06.png",
+          "from": "2026-12-27",
+          "to": "2026-12-28",
+          "imp": 2359.0,
+          "clk": 164.0,
+          "ctr": 6.9521,
+          "cart": 21.9512,
+          "cr1": 1.5261
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-12-05",
+          "to": "2026-12-16",
+          "tocart": 253.0,
+          "views": 1178.0,
+          "search": 18897.0,
+          "conv": 21.4771,
+          "cr1": 1.3388
+        },
+        "during": {
+          "from": "2026-12-17",
+          "to": "2026-12-28",
+          "tocart": 159.0,
+          "views": 749.0,
+          "search": 7897.0,
+          "conv": 21.2283,
+          "cr1": 2.0134
+        }
+      },
+      "winner": "05.png",
+      "set_winner": true,
+      "reported_at": "2026-12-29"
+    }
   },
   "6212167414": {
     "offer_id": "setVS_brown_125",
@@ -1409,7 +1504,102 @@
       "color": "https://ir.ozone.ru/s3/multimedia-1-q/15379927442.jpg"
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 4.7966,
+        "imp": 43927.0,
+        "clk": 2107.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "imp": 6297.0,
+          "clk": 117.0,
+          "ctr": 1.858,
+          "cart": 14.5299,
+          "cr1": 0.27
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-19",
+          "to": "2026-12-20",
+          "imp": 8589.0,
+          "clk": 269.0,
+          "ctr": 3.1319,
+          "cart": 21.5613,
+          "cr1": 0.6753
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-21",
+          "to": "2026-12-22",
+          "imp": 3984.0,
+          "clk": 345.0,
+          "ctr": 8.6596,
+          "cart": 27.5362,
+          "cr1": 2.3845
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-23",
+          "to": "2026-12-24",
+          "imp": 3843.0,
+          "clk": 507.0,
+          "ctr": 13.1928,
+          "cart": 24.0631,
+          "cr1": 3.1746
+        },
+        {
+          "cover": "05.png",
+          "from": "2026-12-25",
+          "to": "2026-12-26",
+          "imp": 3670.0,
+          "clk": 577.0,
+          "ctr": 15.7221,
+          "cart": 25.6499,
+          "cr1": 4.0327
+        },
+        {
+          "cover": "06.png",
+          "from": "2026-12-27",
+          "to": "2026-12-28",
+          "imp": 3724.0,
+          "clk": 608.0,
+          "ctr": 16.3265,
+          "cart": 20.8882,
+          "cr1": 3.4103
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-12-05",
+          "to": "2026-12-16",
+          "tocart": 295.0,
+          "views": 1395.0,
+          "search": 43164.0,
+          "conv": 21.147,
+          "cr1": 0.6834
+        },
+        "during": {
+          "from": "2026-12-17",
+          "to": "2026-12-28",
+          "tocart": 567.0,
+          "views": 2423.0,
+          "search": 30107.0,
+          "conv": 23.4007,
+          "cr1": 1.8833
+        }
+      },
+      "winner": "06.png",
+      "set_winner": true,
+      "reported_at": "2026-12-29"
+    }
   },
   "1570713090": {
     "offer_id": "SetttsA_beige_38",
@@ -1457,7 +1647,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-i/22578262254.jpg",
       "gallery": [
@@ -1486,7 +1676,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-7/22420035907.jpg",
       "gallery": [
@@ -1516,7 +1706,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-g/22578341308.jpg",
       "gallery": [
@@ -1545,7 +1735,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-2/22420161146.jpg",
       "gallery": [
@@ -1575,7 +1765,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 2,
+    "applied": 3,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-p/22420095901.jpg",
       "gallery": [
