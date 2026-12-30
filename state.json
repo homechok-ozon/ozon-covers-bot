@@ -1340,7 +1340,112 @@
       "color": null
     },
     "account": 1,
-    "store": "ПроСто"
+    "store": "ПроСто",
+    "finished": true,
+    "reported": true,
+    "result": {
+      "baseline": {
+        "ctr": 18.9977,
+        "imp": 10596.0,
+        "clk": 2013.0,
+        "days": 14
+      },
+      "covers": [
+        {
+          "cover": "01.png",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "imp": 1531.0,
+          "clk": 224.0,
+          "ctr": 14.631,
+          "cart": 8.4821,
+          "cr1": 1.241
+        },
+        {
+          "cover": "02.png",
+          "from": "2026-12-19",
+          "to": "2026-12-20",
+          "imp": 1808.0,
+          "clk": 281.0,
+          "ctr": 15.542,
+          "cart": 19.2171,
+          "cr1": 2.9867
+        },
+        {
+          "cover": "03.png",
+          "from": "2026-12-21",
+          "to": "2026-12-22",
+          "imp": 2136.0,
+          "clk": 315.0,
+          "ctr": 14.7472,
+          "cart": 27.619,
+          "cr1": 4.073
+        },
+        {
+          "cover": "04.png",
+          "from": "2026-12-23",
+          "to": "2026-12-24",
+          "imp": 2231.0,
+          "clk": 382.0,
+          "ctr": 17.1224,
+          "cart": 26.178,
+          "cr1": 4.4823
+        },
+        {
+          "cover": "05.png",
+          "from": "2026-12-25",
+          "to": "2026-12-26",
+          "imp": 2130.0,
+          "clk": 331.0,
+          "ctr": 15.5399,
+          "cart": 27.4924,
+          "cr1": 4.2723
+        },
+        {
+          "cover": "06.png",
+          "from": "2026-12-27",
+          "to": "2026-12-28",
+          "imp": 1975.0,
+          "clk": 310.0,
+          "ctr": 15.6962,
+          "cart": 22.5806,
+          "cr1": 3.5443
+        },
+        {
+          "cover": "07.png",
+          "from": "2026-12-29",
+          "to": "2026-12-30",
+          "imp": 1031.0,
+          "clk": 225.0,
+          "ctr": 21.8235,
+          "cart": 16.4444,
+          "cr1": 3.5887
+        }
+      ],
+      "cart": {
+        "before": {
+          "from": "2026-12-03",
+          "to": "2026-12-16",
+          "tocart": 224.0,
+          "views": 2013.0,
+          "search": 10596.0,
+          "conv": 11.1277,
+          "cr1": 2.114
+        },
+        "during": {
+          "from": "2026-12-17",
+          "to": "2026-12-30",
+          "tocart": 458.0,
+          "views": 2068.0,
+          "search": 12842.0,
+          "conv": 22.147,
+          "cr1": 3.5664
+        }
+      },
+      "winner": "07.png",
+      "set_winner": true,
+      "reported_at": "2026-12-31"
+    }
   },
   "6212571595": {
     "offer_id": "rolVS_sandy_3",
@@ -1847,7 +1952,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-i/22578262254.jpg",
       "gallery": [
@@ -1876,7 +1981,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-7/22420035907.jpg",
       "gallery": [
@@ -1906,7 +2011,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-g/22578341308.jpg",
       "gallery": [
@@ -1935,7 +2040,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-2/22420161146.jpg",
       "gallery": [
@@ -1965,7 +2070,7 @@
       "06.png"
     ],
     "start": "2026-12-23",
-    "applied": 3,
+    "applied": 4,
     "original": {
       "primary": "https://ir-20.ozone.ru/s3/multimedia-1-p/22420095901.jpg",
       "gallery": [
